@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  BookOpen,
   Cpu,
   FileText,
   Layers,
@@ -95,6 +96,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         action: () => {
           onClose();
           router.push("/resume-studio");
+        },
+      },
+      {
+        id: "nav-practice",
+        label: "Open CS Practice Hub (Quiz & Flashcards)",
+        group: "Navigation",
+        hint: "G P",
+        icon: BookOpen,
+        action: () => {
+          onClose();
+          router.push("/practice");
         },
       },
       {

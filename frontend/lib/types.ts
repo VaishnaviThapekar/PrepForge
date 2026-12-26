@@ -193,6 +193,28 @@ export interface ScorecardDetailResponse {
   completed_at?: string | null;
 }
 
+export interface CodeRunResponse {
+  supported: boolean;
+  language: string;
+  stdout: string;
+  stderr: string;
+  exit_code: number;
+  timed_out: boolean;
+  duration_ms: number;
+}
+
+export interface PracticeQuestion {
+  id: string;
+  subject: string;
+  track: string;
+  difficulty: number;
+  prompt: string;
+  answer_summary: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+}
+
 export interface BackendHealth {
   status: string;
   database_connected: boolean;

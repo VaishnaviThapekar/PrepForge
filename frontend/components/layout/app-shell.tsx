@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   Command,
   Cpu,
   FileText,
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 const PRIMARY_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/resume-studio", label: "Resume Studio", icon: FileText },
+  { href: "/practice", label: "CS Practice", icon: BookOpen },
 ];
 
 const TRACK_SHORTCUTS = [

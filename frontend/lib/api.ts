@@ -1,9 +1,11 @@
 import type {
   BackendHealth,
+  CodeRunResponse,
   GapAnalysisResult,
   InterviewSessionDetail,
   InterviewSessionSummary,
   InterviewStartResponse,
+  PracticeQuestion,
   ResumeAnalysisSummary,
   ScorecardDetailResponse,
   SSEEventCallbacks,
@@ -255,6 +257,36 @@ export async function streamInterviewTurn(
   if (buffer.trim()) {
     dispatchFrame(buffer);
   }
+}
+
+export async function runSandboxCode(params: {
+  language: "python" | "cpp" | "java" | "sql";
+  code: string;
+}): Promise<CodeRunResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/code/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+  if (!response.ok) throw new Error(await parseErrorResponse(response));
+  return (await response.json()) as CodeRunResponse;
+}
+
+export async function getPracticeQuestions(params?: {
+  track?: string;
+  subject?: string;
+}): Promise<PracticeQuestion[]> {
+  const qs = new URLSearchParams();
+  if (params?.track && params.track !== "All") qs.set("track", params.track);
+  if (params?.subject && params.subject !== "All") {
+    qs.set("subject", params.subject);
+  }
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  const response = await fetch(`${API_BASE_URL}/api/practice/questions${suffix}`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(await parseErrorResponse(response));
+  return (await response.json()) as PracticeQuestion[];
 }
 
 export async function checkBackendHealth(): Promise<BackendHealth | null> {

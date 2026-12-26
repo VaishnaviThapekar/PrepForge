@@ -12,8 +12,11 @@ import {
   Loader2,
   PanelRightClose,
   PanelRightOpen,
+  Square,
   TrendingDown,
   TrendingUp,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { getInterviewSession, streamInterviewTurn } from "@/lib/api";
 import type { InterviewMessage, TurnEvaluation } from "@/lib/types";
@@ -30,6 +33,7 @@ import {
   type CodeLanguage,
 } from "@/components/interview/code-sandbox";
 import { VoiceInputButton } from "@/components/interview/voice-input-button";
+import { useSpeechSynthesis } from "@/components/interview/use-speech-synthesis";
 
 function renderFormattedText(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -81,7 +85,9 @@ export default function InterviewRoomPage() {
   const [streamingDraft, setStreamingDraft] = useState("");
   const [streamingTopic, setStreamingTopic] = useState<string | undefined>();
   const [streamingTurn, setStreamingTurn] = useState<number>(1);
+  const [autoSpeak, setAutoSpeak] = useState(false);
 
+  const tts = useSpeechSynthesis();
   const endRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -208,11 +214,12 @@ export default function InterviewRoomPage() {
           },
           onDone: (evt) => {
             const finalContent = assembledAssistantText.trim();
+            const msgId = evt.message_id || `assistant-${Date.now()}`;
             if (finalContent) {
               setMessages((prev) => [
                 ...prev,
                 {
-                  id: evt.message_id || `assistant-${Date.now()}`,
+                  id: msgId,
                   role: "assistant",
                   content: finalContent,
                   turn_number: evt.current_turn || latestTurn,
@@ -221,6 +228,9 @@ export default function InterviewRoomPage() {
                   created_at: new Date().toISOString(),
                 },
               ]);
+              if (autoSpeak && tts.supported) {
+                tts.speak(finalContent, msgId);
+              }
             }
             setStreamingDraft("");
             setStreamingTopic(undefined);
@@ -285,6 +295,29 @@ export default function InterviewRoomPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {tts.supported && (
+            <Button
+              type="button"
+              variant={autoSpeak ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => {
+                if (autoSpeak) tts.stop();
+                setAutoSpeak((prev) => !prev);
+              }}
+              className="h-8 gap-1.5 text-xs"
+              title="Toggle AI interviewer voice readout (Web Speech Synthesis)"
+            >
+              {autoSpeak ? (
+                <Volume2 className="h-3.5 w-3.5 text-primary" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
+              )}
+              <span className="hidden sm:inline">
+                {autoSpeak ? "Voice On" : "Voice Off"}
+              </span>
+            </Button>
+          )}
+
           <Button
             type="button"
             variant={showSandbox ? "secondary" : "outline"}
@@ -376,6 +409,36 @@ export default function InterviewRoomPage() {
                       <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
                         {msg.topic}
                       </span>
+                    )}
+                    {isAssistant && tts.supported && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (tts.speaking && tts.speakingId === msg.id) {
+                            tts.stop();
+                          } else {
+                            tts.speak(msg.content, msg.id);
+                          }
+                        }}
+                        className="ml-auto inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title={
+                          tts.speaking && tts.speakingId === msg.id
+                            ? "Stop speaking"
+                            : "Read question aloud"
+                        }
+                      >
+                        {tts.speaking && tts.speakingId === msg.id ? (
+                          <>
+                            <Square className="h-2.5 w-2.5 fill-current text-primary" />
+                            Stop
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="h-3 w-3" />
+                            Speak
+                          </>
+                        )}
+                      </button>
                     )}
                   </div>
 
