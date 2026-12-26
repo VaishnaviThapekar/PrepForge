@@ -49,6 +49,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [health, setHealth] = useState<BackendHealth | null>(null);
 
+  const isLanding = pathname === "/";
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -70,6 +72,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [pathname]);
 
+  // Render the flagship public landing page edge-to-edge without the app sidebar
+  if (isLanding) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        {children}
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      </div>
+    );
+  }
+
   const providerKey = health?.metadata?.ai_provider || "demo";
   const providerLabel = PROVIDER_LABELS[providerKey] || providerKey;
   const dbLabel = health?.metadata?.database_backend || "offline";
@@ -79,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Brand Header */}
       <div className="flex h-14 items-center justify-between border-b border-border px-4">
         <Link
-          href="/dashboard"
+          href="/"
           className="flex items-center gap-2.5 group"
           onClick={() => setMobileOpen(false)}
         >
