@@ -25,6 +25,7 @@ import { analyzeSampleResume, startInterview } from "@/lib/api";
 import type { TargetTrack } from "@/lib/types";
 import { useTheme } from "@/components/layout/theme-provider";
 import { InteractiveShowcase } from "@/components/landing/interactive-showcase";
+import { AnimatedCounter, Reveal } from "@/components/landing/reveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +65,57 @@ const TRACK_DETAILS: Record<
   },
 };
 
+const FEATURE_CARDS = [
+  {
+    num: "01",
+    title: "Resume Diff Studio",
+    subtitle: "Semantic Gap Analysis",
+    desc: "Extract PDF text with PyMuPDF, compute 1536-dim cosine similarity, spot missing keywords, and accept diff-style XYZ bullet rewrites.",
+    href: "/resume-studio",
+    cta: "Open Studio",
+    image: "/images/feature-resume-studio.jpg",
+    alt: "3D glassmorphic illustration of AI resume scanning and radial score gauge",
+    icon: FileText,
+  },
+  {
+    num: "02",
+    title: "Voice + Code Interview",
+    subtitle: "Adaptive Live Workspace",
+    desc: "6 adaptive turns shifting difficulty L1–L5 silently, streaming follow-ups via SSE, reading questions aloud, and executing Python in Monaco.",
+    href: "/dashboard",
+    cta: "Start Session",
+    image: "/images/feature-live-interview.jpg",
+    alt: "3D glassmorphic illustration of AI microphone orb connected to a code editor",
+    icon: Code2,
+  },
+  {
+    num: "03",
+    title: "Scorecard & Practice Hub",
+    subtitle: "Active Recall & Analytics",
+    desc: "Review competency bars, turn-by-turn model answers, clickable study topics, and drill interactive CS flashcards & timed MCQs.",
+    href: "/practice",
+    cta: "Open Practice Hub",
+    image: "/images/feature-cs-mastery.jpg",
+    alt: "3D glassmorphic illustration of CS flashcards, microchip, graph nodes and progress bars",
+    icon: BookOpen,
+  },
+];
+
+const MARQUEE_TOPICS = [
+  "Virtual Memory & TLB",
+  "BCNF Normalization",
+  "TCP Reno Congestion Control",
+  "LRU Cache O(1)",
+  "PostgreSQL MVCC",
+  "B+ Tree Covering Indexes",
+  "5-Stage RISC Pipelining",
+  "Dijkstra & Bellman-Ford",
+  "Token Bucket Rate Limiter",
+  "Cache Stampede Prevention",
+  "Deadlocks & Banker's Algo",
+  "HTTP/3 & QUIC",
+];
+
 const TEASER_QUIZ = {
   subject: "BARC/ISRO CS · Operating Systems",
   prompt:
@@ -73,15 +125,6 @@ const TEASER_QUIZ = {
   explanation:
     "If every thread acquires locks in strictly increasing ID order, cycles can never form in the wait-for graph — breaking Circular Wait.",
 };
-
-const STACK_ITEMS = [
-  "Next.js 15",
-  "FastAPI",
-  "PostgreSQL + pgvector",
-  "Monaco Editor",
-  "Web Speech API",
-  "OpenAI · Gemini · Groq",
-];
 
 export default function LandingPage() {
   const router = useRouter();
@@ -113,12 +156,12 @@ export default function LandingPage() {
   const TrackIcon = trackMeta.icon;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       {/* Sticky Minimal Glass Navbar */}
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-background">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-background transition-transform group-hover:scale-105">
               <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
                 <path
                   d="M3 3.5h10M3 8h6.5M3 12.5h4.5"
@@ -133,14 +176,14 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-muted-foreground md:flex">
+            <a href="#features" className="transition-colors hover:text-foreground">
+              Features
+            </a>
             <a href="#demo" className="transition-colors hover:text-foreground">
-              Interactive Demo
+              Live Demo
             </a>
             <a href="#tracks" className="transition-colors hover:text-foreground">
               Tracks
-            </a>
-            <a href="#workflow" className="transition-colors hover:text-foreground">
-              Workflow
             </a>
             <Link href="/practice" className="transition-colors hover:text-foreground">
               CS Practice
@@ -171,42 +214,46 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* HERO SECTION */}
+      {/* HERO SECTION WITH BESPOKE 3D VISUAL & FLOAT ANIMATIONS */}
       <section className="relative overflow-hidden border-b border-border">
+        {/* Ambient breathing radial glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,hsl(var(--primary)/0.22),transparent)]"
+          className="animate-glow-breathe pointer-events-none absolute -top-24 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.22),transparent_70%)] blur-2xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-hairline-grid opacity-45 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"
+          className="pointer-events-none absolute inset-0 bg-hairline-grid opacity-45 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]"
         />
 
-        <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-8 sm:pt-24">
-          <div className="mx-auto max-w-3xl text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Built for Off-Campus SDE-1 &amp; BARC/ISRO CS · Works in Demo Mode
+        <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
+          <div className="mx-auto max-w-3xl text-center space-y-5">
+            <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Off-Campus SDE-1 &amp; BARC/ISRO CS · Zero-Key Demo Mode
             </div>
 
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl leading-[1.08]">
+            <h1 className="animate-fade-up-delay-1 text-4xl font-semibold tracking-tight sm:text-6xl leading-[1.07]">
               Tailor your resume.
               <br />
-              <span className="text-muted-foreground">Master the live interview.</span>
+              <span className="animate-shimmer-text">Master the live interview.</span>
             </h1>
 
-            <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="animate-fade-up-delay-2 mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               An interactive engineering prep platform combining semantic resume diffs,
               adaptive AI voice interviews, a live Python Monaco sandbox, and CS
-              flashcards — all in one crisp workspace.
+              flashcards — designed like a real-world engineering studio.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <div className="animate-fade-up-delay-3 flex flex-wrap items-center justify-center gap-3 pt-1">
               <Button
                 size="lg"
                 onClick={() => handleInstantLaunch("Off-Campus SDE-1")}
                 disabled={launching}
-                className="h-10 gap-2 px-5 text-sm"
+                className="h-10 gap-2 px-5 text-sm shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5"
               >
                 {launching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -216,7 +263,11 @@ export default function LandingPage() {
                 Try Instant Mock Interview
               </Button>
               <Link href="/resume-studio">
-                <Button variant="outline" size="lg" className="h-10 gap-2 px-5 text-sm">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="h-10 gap-2 px-5 text-sm transition-transform hover:-translate-y-0.5"
+                >
                   Open Resume Studio
                   <ArrowUpRight className="h-4 w-4" />
                 </Button>
@@ -228,25 +279,164 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Interactive Live App Preview */}
-          <div id="demo" className="mx-auto mt-14 max-w-5xl scroll-mt-20">
-            <InteractiveShowcase />
+          {/* Centerpiece Generated Hero Illustration + Floating Live Badges */}
+          <div className="animate-fade-up-delay-3 relative mx-auto mt-12 max-w-4xl">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090b] shadow-2xl shadow-primary/10">
+              <img
+                src="/images/hero-interview-visual.jpg"
+                alt="PrepForge AI technical interview studio with glowing voice sphere and floating UI panels"
+                className="w-full h-auto object-cover aspect-[16/9]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090b] via-[#09090b]/40 to-transparent"
+              />
+            </div>
+
+            {/* Floating Glass Callout Chips */}
+            <div className="animate-float hidden sm:flex absolute -left-4 top-10 items-center gap-2 rounded-xl border border-border bg-card/90 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-500">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              </span>
+              <div className="leading-tight">
+                <p className="font-semibold text-[11px]">Resume Match</p>
+                <p className="font-mono text-[10px] text-emerald-500">86% · Strong Fit</p>
+              </div>
+            </div>
+
+            <div className="animate-float-slow hidden sm:flex absolute -right-4 bottom-12 items-center gap-2 rounded-xl border border-border bg-card/90 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/15 text-primary">
+                <Mic className="h-3.5 w-3.5" />
+              </span>
+              <div className="leading-tight">
+                <p className="font-semibold text-[11px]">Adaptive Voice AI</p>
+                <p className="font-mono text-[10px] text-primary">Level 4 · Streaming</p>
+              </div>
+            </div>
           </div>
 
-          {/* Tech Stack Strip */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-mono text-muted-foreground">
-            {STACK_ITEMS.map((item) => (
-              <span key={item} className="opacity-75">
-                {item}
-              </span>
+          {/* Animated Count-Up Metrics */}
+          <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4 text-center">
+            {[
+              { target: 6, suffix: " turns", label: "Adaptive Interview" },
+              { target: 1536, suffix: "d", label: "Vector Embeddings" },
+              { target: 3, suffix: "", label: "Target CS Tracks" },
+              { target: 12, suffix: "+", label: "Practice Flashcards" },
+            ].map((stat) => (
+              <div key={stat.label} className="space-y-1">
+                <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <AnimatedCounter target={stat.target} suffix={stat.suffix} />
+                </p>
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  {stat.label}
+                </p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* INFINITE SCROLLING TOPIC MARQUEE */}
+      <div className="relative overflow-hidden border-b border-border bg-card/50 py-3.5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-background to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-background to-transparent"
+        />
+        <div className="animate-marquee gap-3">
+          {[...MARQUEE_TOPICS, ...MARQUEE_TOPICS].map((topic, idx) => (
+            <span
+              key={`${topic}-${idx}`}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-background px-3.5 py-1 text-xs font-medium text-muted-foreground"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
+              {topic}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* VISUAL FEATURE SHOWCASE WITH 3 BESPOKE GENERATED ILLUSTRATIONS */}
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-10">
+        <Reveal className="max-w-xl space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+            Visual Platform Tour
+          </p>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Every stage of interview prep, crafted end-to-end
+          </h2>
+        </Reveal>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {FEATURE_CARDS.map((card, idx) => {
+            const Icon = card.icon;
+            return (
+              <Reveal key={card.num} delayMs={idx * 110}>
+                <Link
+                  href={card.href}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#09090b] border-b border-border">
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur-sm">
+                      {card.num} · {card.subtitle}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Icon className="h-4 w-4 text-primary" />
+                        <h3 className="text-base font-semibold">{card.title}</h3>
+                      </div>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {card.desc}
+                      </p>
+                    </div>
+                    <span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                      {card.cta}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* INTERACTIVE LIVE PRODUCT PREVIEW */}
+      <section id="demo" className="border-y border-border bg-card/40">
+        <div className="mx-auto max-w-5xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-8">
+          <Reveal className="text-center space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+              Interactive Sandbox
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Try the real workflows right in this preview
+            </h2>
+            <p className="mx-auto max-w-lg text-xs text-muted-foreground sm:text-sm">
+              Accept bullet diffs to watch the score update, stream adaptive follow-up
+              questions, or run Python live.
+            </p>
+          </Reveal>
+
+          <Reveal delayMs={100} direction="scale">
+            <InteractiveShowcase />
+          </Reveal>
+        </div>
+      </section>
+
       {/* INTERACTIVE TRACK EXPLORER */}
       <section id="tracks" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
               Specialized Tracks
@@ -273,207 +463,140 @@ export default function LandingPage() {
               </button>
             ))}
           </div>
-        </div>
+        </Reveal>
 
-        <div className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background">
-                <TrackIcon className="h-5 w-5 text-primary" />
+        <Reveal delayMs={80}>
+          <div className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background">
+                  <TrackIcon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold">{selectedTrack}</h3>
+                  <p className="text-xs text-muted-foreground">{trackMeta.tagline}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-base font-semibold">{selectedTrack}</h3>
-                <p className="text-xs text-muted-foreground">{trackMeta.tagline}</p>
-              </div>
-            </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {trackMeta.topics.map((topic) => (
-                <span
-                  key={topic}
-                  className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium"
-                >
-                  {topic}
-                </span>
-              ))}
-            </div>
-
-            <div className="border-t border-border pt-4 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">Graded on: </span>
-              {trackMeta.evalFocus}
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-background p-5">
-            <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                Sample Interview Question
-              </p>
-              <p className="border-l-2 border-primary pl-3 text-sm leading-relaxed">
-                {trackMeta.samplePrompt}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={() => handleInstantLaunch(selectedTrack)}
-                disabled={launching}
-                className="gap-1.5 text-xs"
-              >
-                <Zap className="h-3.5 w-3.5" />
-                Launch Track Demo
-              </Button>
-              <Link href={`/resume-studio?track=${encodeURIComponent(selectedTrack)}`}>
-                <Button variant="outline" size="sm" className="text-xs">
-                  Tailor Resume
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BENTO WORKFLOW SECTION */}
-      <section id="workflow" className="border-y border-border bg-card/40">
-        <div className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-10">
-          <div className="max-w-xl space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
-              End-to-End Flow
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Three focused steps from PDF to offer-ready
-            </h2>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              {
-                num: "01",
-                title: "Resume Diff Studio",
-                desc: "Extract PDF text with PyMuPDF, compute 1536-dim cosine similarity, spot missing JD keywords, and accept diff-style XYZ bullet rewrites.",
-                href: "/resume-studio",
-                cta: "Open Studio",
-                icon: FileText,
-              },
-              {
-                num: "02",
-                title: "Voice + Code Interview",
-                desc: "6 adaptive turns that shift difficulty (L1–L5) silently, stream follow-ups via SSE, speak questions aloud, and run Python live in Monaco.",
-                href: "/dashboard",
-                cta: "Start Session",
-                icon: Code2,
-              },
-              {
-                num: "03",
-                title: "Scorecard & Practice Hub",
-                desc: "Inspect competency bars, turn-by-turn model answers, clickable study topics, and drill flashcards & MCQs across core CS subjects.",
-                href: "/practice",
-                cta: "Open Practice Hub",
-                icon: BookOpen,
-              },
-            ].map((step) => {
-              const Icon = step.icon;
-              return (
-                <Link
-                  key={step.num}
-                  href={step.href}
-                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-6 transition-colors hover:border-foreground/25"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {step.num}
-                      </span>
-                      <Icon className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold">{step.title}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="mt-6 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                    {step.cta}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+              <div className="flex flex-wrap gap-1.5">
+                {trackMeta.topics.map((topic) => (
+                  <span
+                    key={topic}
+                    className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/40"
+                  >
+                    {topic}
                   </span>
+                ))}
+              </div>
+
+              <div className="border-t border-border pt-4 text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">Graded on: </span>
+                {trackMeta.evalFocus}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-background p-5">
+              <div className="space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Sample Interview Question
+                </p>
+                <p className="border-l-2 border-primary pl-3 text-sm leading-relaxed">
+                  {trackMeta.samplePrompt}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => handleInstantLaunch(selectedTrack)}
+                  disabled={launching}
+                  className="gap-1.5 text-xs"
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  Launch Track Demo
+                </Button>
+                <Link href={`/resume-studio?track=${encodeURIComponent(selectedTrack)}`}>
+                  <Button variant="outline" size="sm" className="text-xs">
+                    Tailor Resume
+                  </Button>
                 </Link>
-              );
-            })}
+              </div>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* INTERACTIVE MINI QUIZ TEASER */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <div className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-              <Sparkles className="h-3 w-3 text-primary" />
-              Try a Live Question
-            </span>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Test your CS fundamentals right here
-            </h2>
-            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Drill OS, DBMS, Computer Networks, COA, DSA, and System Design with
-              instant explanations and keyboard-driven flashcards.
-            </p>
-            <div className="pt-2">
-              <Link href="/practice">
-                <Button variant="outline" size="sm" className="gap-1.5 text-xs">
-                  Open Full Practice Hub
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-background p-5 space-y-4">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              {TEASER_QUIZ.subject}
-            </p>
-            <p className="text-sm font-medium leading-relaxed">
-              {TEASER_QUIZ.prompt}
-            </p>
-            <div className="grid gap-2">
-              {TEASER_QUIZ.options.map((opt, idx) => {
-                const answered = quizPick !== null;
-                const isCorrect = idx === TEASER_QUIZ.correct;
-                const isPicked = idx === quizPick;
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => setQuizPick(idx)}
-                    className={cn(
-                      "flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-colors",
-                      !answered && "border-border hover:border-foreground/30",
-                      answered && isCorrect && "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-                      answered && isPicked && !isCorrect && "border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300",
-                      answered && !isCorrect && !isPicked && "border-border opacity-55"
-                    )}
-                  >
-                    <span>
-                      <span className="mr-2 font-mono text-muted-foreground">
-                        {String.fromCharCode(65 + idx)}.
-                      </span>
-                      {opt}
-                    </span>
-                    {answered && isCorrect && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
-                    {answered && isPicked && !isCorrect && <XCircle className="h-4 w-4 text-rose-500" />}
-                  </button>
-                );
-              })}
-            </div>
-            {quizPick !== null && (
-              <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                <strong className="text-foreground">Explanation: </strong>
-                {TEASER_QUIZ.explanation}
+      <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+        <Reveal>
+          <div className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                <Sparkles className="h-3 w-3 text-primary" />
+                Try a Live Question
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                Test your CS fundamentals right here
+              </h2>
+              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                Drill OS, DBMS, Computer Networks, COA, DSA, and System Design with
+                instant explanations and keyboard-driven flashcards.
               </p>
-            )}
+              <div className="pt-2">
+                <Link href="/practice">
+                  <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+                    Open Full Practice Hub
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-border bg-background p-5 space-y-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                {TEASER_QUIZ.subject}
+              </p>
+              <p className="text-sm font-medium leading-relaxed">
+                {TEASER_QUIZ.prompt}
+              </p>
+              <div className="grid gap-2">
+                {TEASER_QUIZ.options.map((opt, idx) => {
+                  const answered = quizPick !== null;
+                  const isCorrect = idx === TEASER_QUIZ.correct;
+                  const isPicked = idx === quizPick;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setQuizPick(idx)}
+                      className={cn(
+                        "flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition-all",
+                        !answered && "border-border hover:border-foreground/30 hover:translate-x-0.5",
+                        answered && isCorrect && "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                        answered && isPicked && !isCorrect && "border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                        answered && !isCorrect && !isPicked && "border-border opacity-55"
+                      )}
+                    >
+                      <span>
+                        <span className="mr-2 font-mono text-muted-foreground">
+                          {String.fromCharCode(65 + idx)}.
+                        </span>
+                        {opt}
+                      </span>
+                      {answered && isCorrect && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                      {answered && isPicked && !isCorrect && <XCircle className="h-4 w-4 text-rose-500" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {quizPick !== null && (
+                <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">Explanation: </strong>
+                  {TEASER_QUIZ.explanation}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* FOOTER */}
