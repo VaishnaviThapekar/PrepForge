@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Crisp Vercel / Linear Light Palette — monochrome zinc + single accent */
+    --background: 0 0% 98.5%;
+    --foreground: 240 10% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 4%;
+    --primary: 235 58% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 95.5%;
+    --secondary-foreground: 240 6% 12%;
+    --muted: 240 5% 95%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 93.5%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 89%;
+    --input: 240 6% 86%;
+    --ring: 235 58% 58%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    /* Crisp Linear Dark Palette — deep obsidian zinc + hairline borders */
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 96%;
+    --card: 240 6% 6.8%;
+    --card-foreground: 0 0% 96%;
+    --popover: 240 6% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 234 80% 68%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 240 5% 12%;
+    --secondary-foreground: 0 0% 94%;
+    --muted: 240 5% 11.5%;
+    --muted-foreground: 240 5% 58%;
+    --accent: 240 5% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 4% 15.5%;
+    --input: 240 4% 18%;
+    --ring: 234 80% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Subtle architectural dot grid for hero/empty canvas surfaces */
+.bg-hairline-grid {
+  background-image: radial-gradient(
+    hsl(var(--border)) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+.kbd {
+  @apply inline-flex h-5 items-center justify-center rounded border border-border bg-muted/80 px-1.5 font-mono text-[10px] font-medium text-muted-foreground;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
