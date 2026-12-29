@@ -7,6 +7,7 @@ import type {
   InterviewStartResponse,
   PracticeQuestion,
   ResumeAnalysisSummary,
+  ResumeBuilderPayload,
   ScorecardDetailResponse,
   SSEEventCallbacks,
 } from "./types";
@@ -79,6 +80,29 @@ export async function listResumeAnalyses(
   );
   if (!response.ok) throw new Error(await parseErrorResponse(response));
   return (await response.json()) as ResumeAnalysisSummary[];
+}
+
+export async function getResumeAnalysis(
+  analysisId: string
+): Promise<ResumeAnalysisSummary> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/resume/analyses/${analysisId}`,
+    { cache: "no-store" }
+  );
+  if (!response.ok) throw new Error(await parseErrorResponse(response));
+  return (await response.json()) as ResumeAnalysisSummary;
+}
+
+export async function exportResumePdf(
+  payload: ResumeBuilderPayload
+): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}/api/resume/export-pdf`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(await parseErrorResponse(response));
+  return await response.blob();
 }
 
 export async function updateAcceptedBullets(

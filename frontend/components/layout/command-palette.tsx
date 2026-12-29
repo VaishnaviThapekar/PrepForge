@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   Cpu,
+  FileCheck2,
   FileText,
   Layers,
   LayoutGrid,
@@ -96,6 +97,17 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         action: () => {
           onClose();
           router.push("/resume-studio");
+        },
+      },
+      {
+        id: "nav-builder",
+        label: "Open ATS Resume Builder & PDF Export",
+        group: "Navigation",
+        hint: "G B",
+        icon: FileCheck2,
+        action: () => {
+          onClose();
+          router.push("/resume-builder");
         },
       },
       {

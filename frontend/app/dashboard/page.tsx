@@ -359,10 +359,15 @@ export default function DashboardPage() {
                       {item.target_track} · {formatRelativeDate(item.created_at)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="font-mono text-xs tabular-nums text-foreground">
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-mono text-xs tabular-nums text-foreground mr-1">
                       {Math.round(item.match_score)}%
                     </span>
+                    <Link href={`/resume-builder?analysisId=${item.analysis_id}`}>
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground">
+                        PDF
+                      </Button>
+                    </Link>
                     <Button
                       variant="outline"
                       size="sm"

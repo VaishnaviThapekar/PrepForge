@@ -7,6 +7,7 @@ import {
   BookOpen,
   Command,
   Cpu,
+  FileCheck2,
   FileText,
   Layers,
   LayoutGrid,
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 const PRIMARY_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/resume-studio", label: "Resume Studio", icon: FileText },
+  { href: "/resume-builder", label: "ATS Builder", icon: FileCheck2 },
   { href: "/practice", label: "CS Practice", icon: BookOpen },
 ];
 

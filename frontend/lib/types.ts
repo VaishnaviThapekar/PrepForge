@@ -193,6 +193,41 @@ export interface ScorecardDetailResponse {
   completed_at?: string | null;
 }
 
+export type ResumeTemplate = "classic" | "modern" | "compact";
+
+export interface ResumeBuilderPayload {
+  full_name: string;
+  headline: string;
+  email: string;
+  phone: string;
+  location: string;
+  github: string;
+  linkedin: string;
+  portfolio: string;
+  summary: string;
+  skills: string[];
+  experience: Array<{
+    role: string;
+    company: string;
+    duration: string;
+    highlights: string[];
+  }>;
+  projects: Array<{
+    name: string;
+    tech_stack: string[];
+    summary: string;
+    highlights: string[];
+  }>;
+  education: Array<{
+    institution: string;
+    degree: string;
+    graduation_year: string;
+    grade: string;
+  }>;
+  certifications: string[];
+  template: ResumeTemplate;
+}
+
 export interface CodeRunResponse {
   supported: boolean;
   language: string;

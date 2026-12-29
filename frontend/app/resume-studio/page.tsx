@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   Check,
+  FileCheck2,
   FileText,
   Loader2,
   Mic,
@@ -196,6 +197,20 @@ function ResumeStudioContent() {
             <Zap className="h-3.5 w-3.5 text-primary" />
             Try Sample Resume
           </Button>
+          {result?.analysis_id && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                router.push(`/resume-builder?analysisId=${result.analysis_id}`)
+              }
+              className="gap-1.5 h-9"
+            >
+              <FileCheck2 className="h-3.5 w-3.5 text-emerald-500" />
+              Export ATS PDF
+            </Button>
+          )}
           {result?.resume_id && result?.job_target_id && (
             <Button
               size="sm"

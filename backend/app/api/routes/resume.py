@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -19,6 +21,10 @@ from app.schemas.api import AcceptedBulletsUpdateRequest, ResumeAnalysisSummary
 from app.services.openai_client import OpenAIConfigError
 from app.services.pdf_parser import PDFExtractionError, extract_text_from_pdf_bytes
 from app.services.resume_analyzer import analyze_resume_against_jd
+from app.services.resume_pdf_generator import (
+    ResumeBuilderPayload,
+    generate_ats_resume_pdf,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -332,3 +338,27 @@ async def update_accepted_bullets(
     await db.commit()
     await db.refresh(analysis)
     return _to_analysis_summary(analysis)
+
+
+@router.post(
+    "/export-pdf",
+    summary="Generate and download a clean, single-column ATS-ready resume PDF",
+)
+async def export_resume_pdf(payload: ResumeBuilderPayload) -> Response:
+    """Return a real text-selectable A4 PDF binary with Content-Disposition attachment."""
+    try:
+        pdf_bytes = generate_ats_resume_pdf(payload)
+    except Exception as exc:
+        logger.exception("ATS PDF export failed")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate PDF: {exc}",
+        ) from exc
+
+    safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", (payload.full_name or "resume").strip()).strip("_")
+    filename = f"{safe_slug or 'resume'}_ATS.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
