@@ -6,13 +6,19 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
+  Brain,
+  Building2,
+  Cloud,
+  Cog,
   Cpu,
   FileText,
   Layers,
   Loader2,
+  Palette,
   Play,
   Server,
   Sparkles,
+  TrendingUp,
   Upload,
   Zap,
 } from "lucide-react";
@@ -30,14 +36,26 @@ import type {
   InterviewSessionSummary,
   ResumeAnalysisSummary,
   TargetTrack,
+  TrackCategory,
 } from "@/lib/types";
-import { TARGET_TRACKS } from "@/lib/types";
+import { TARGET_TRACKS, TRACK_CATEGORIES } from "@/lib/types";
 import { formatRelativeDate } from "@/lib/utils";
 import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const TRACK_ICONS = [Layers, Cpu, Server];
+const TRACK_ICON_MAP: Record<TargetTrack, React.ComponentType<{ className?: string }>> = {
+  "Off-Campus SDE-1": Layers,
+  "BARC/ISRO CS": Cpu,
+  "Backend Engineer": Server,
+  "Data Science & ML": Brain,
+  "Cloud & DevOps": Cloud,
+  "Electronics & Embedded (ECE)": Cpu,
+  "Mechanical & Aerospace": Cog,
+  "Civil & Structural": Building2,
+  "Product & Business Analyst": TrendingUp,
+  "UI/UX & Product Design": Palette,
+};
 
 const PROVIDER_NAMES: Record<string, string> = {
   demo: "Offline Demo Engine",
@@ -55,6 +73,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [demoLoading, setDemoLoading] = useState(false);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
+  const [trackCategory, setTrackCategory] = useState<TrackCategory>("All");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -268,37 +287,58 @@ export default function DashboardPage() {
       {/* Progress Analytics, Score Trend & 12-Week Streak Heatmap */}
       <AnalyticsPanel analytics={analytics} />
 
-      {/* Bento Row: Target Tracks */}
+      {/* Bento Row: Target Tracks across ALL domains */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Interview Tracks
+            Interview Tracks ({TARGET_TRACKS.length})
           </h2>
-          <span className="text-[11px] text-muted-foreground">
-            Press <kbd className="kbd">⌘K</kbd> to quick-launch
-          </span>
+          <div className="flex flex-wrap gap-1">
+            {TRACK_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setTrackCategory(cat)}
+                className={cn(
+                  "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors",
+                  trackCategory === cat
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {TARGET_TRACKS.map((track, idx) => {
-            const Icon = TRACK_ICONS[idx % TRACK_ICONS.length];
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TARGET_TRACKS.filter(
+            (t) => trackCategory === "All" || t.category === trackCategory
+          ).map((track) => {
+            const Icon = TRACK_ICON_MAP[track.value] || Layers;
             return (
               <div
                 key={track.value}
                 className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/25"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground">
                       <Icon className="h-4 w-4" />
                     </div>
-                    <button
-                      type="button"
-                      disabled={demoLoading}
-                      onClick={() => handleInstantDemo(track.value)}
-                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    >
-                      <Play className="h-3 w-3" /> Demo
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        {track.category}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={demoLoading}
+                        onClick={() => handleInstantDemo(track.value)}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        <Play className="h-3 w-3" /> Demo
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold">{track.label}</h3>

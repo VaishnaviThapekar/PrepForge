@@ -18,7 +18,16 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ),
 });
 
-export type CodeLanguage = "python" | "cpp" | "java" | "sql";
+export type CodeLanguage =
+  | "python"
+  | "javascript"
+  | "cpp"
+  | "c"
+  | "java"
+  | "sql"
+  | "bash"
+  | "r"
+  | "plaintext";
 
 export const CODE_TEMPLATES: Record<CodeLanguage, { label: string; starter: string }> = {
   python: {
@@ -26,10 +35,20 @@ export const CODE_TEMPLATES: Record<CodeLanguage, { label: string; starter: stri
     starter:
       "# Write & run your Python solution locally\ndef solve():\n    return 'Hello, PrepForge!'\n\nprint(solve())\n",
   },
+  javascript: {
+    label: "JS",
+    starter:
+      "// Write & run your JavaScript solution locally\nfunction solve() {\n  return 'Hello, PrepForge!';\n}\nconsole.log(solve());\n",
+  },
   cpp: {
     label: "C++",
     starter:
       "// Write your C++ solution here (evaluated by AI on submit)\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    return 0;\n}\n",
+  },
+  c: {
+    label: "C",
+    starter:
+      "// Embedded C / Systems solution (evaluated by AI on submit)\n#include <stdint.h>\n#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n",
   },
   java: {
     label: "Java",
@@ -40,6 +59,21 @@ export const CODE_TEMPLATES: Record<CodeLanguage, { label: string; starter: stri
     label: "SQL",
     starter:
       "-- Write your SQL query here (evaluated by AI on submit)\nSELECT *\nFROM table_name\nLIMIT 10;\n",
+  },
+  bash: {
+    label: "Bash",
+    starter:
+      "# DevOps / Linux commands or YAML snippet\nkubectl get pods -A\n",
+  },
+  r: {
+    label: "R",
+    starter:
+      "# Statistical / data analysis snippet\nsummary(lm(y ~ x, data = df))\n",
+  },
+  plaintext: {
+    label: "Notes",
+    starter:
+      "Structured derivation, equations, circuit notes, PRD outline, or case-study breakdown:\n- Assumptions:\n- Key formula / framework:\n- Conclusion:\n",
   },
 };
 
@@ -93,25 +127,25 @@ export function CodeSandbox({
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <Code2 className="h-3.5 w-3.5 text-primary" />
-          <div className="flex items-center gap-0.5 rounded-md border border-border bg-background p-0.5">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <Code2 className="h-3.5 w-3.5 text-primary shrink-0" />
+          <select
+            value={language}
+            onChange={(e) => handleLanguageSwitch(e.target.value as CodeLanguage)}
+            className="h-7 rounded-md border border-border bg-background px-2 text-[11px] font-medium outline-none focus:border-primary"
+            aria-label="Sandbox language or notes mode"
+          >
             {(Object.keys(CODE_TEMPLATES) as CodeLanguage[]).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => handleLanguageSwitch(lang)}
-                className={cn(
-                  "rounded px-2 py-0.5 text-[11px] font-medium transition-colors",
-                  language === lang
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
+              <option key={lang} value={lang} className="bg-card text-foreground">
                 {CODE_TEMPLATES[lang].label}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
+          <span className="hidden truncate text-[10px] text-muted-foreground sm:inline">
+            {language === "python" || language === "javascript"
+              ? "Live runnable"
+              : "Notes / AI-evaluated"}
+          </span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -249,9 +283,9 @@ export function CodeSandbox({
       )}
 
       <div className="border-t border-border bg-muted/30 px-3 py-1.5 text-[10px] text-muted-foreground">
-        {language === "python"
-          ? "Click Run to execute Python locally. Non-empty code attaches on submit."
-          : "C++/Java/SQL snippets are reviewed by the AI interviewer when you submit."}
+        {language === "python" || language === "javascript"
+          ? `Click Run to execute ${CODE_TEMPLATES[language].label} locally. Non-empty content attaches on submit.`
+          : `${CODE_TEMPLATES[language].label} snippets, equations, or structured notes are reviewed by the AI interviewer on submit.`}
       </div>
     </div>
   );

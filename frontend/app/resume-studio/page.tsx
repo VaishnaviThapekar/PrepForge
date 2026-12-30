@@ -20,23 +20,14 @@ import {
   startInterview,
   updateAcceptedBullets,
 } from "@/lib/api";
-import type { GapAnalysisResult, TargetTrack } from "@/lib/types";
-import { TARGET_TRACKS } from "@/lib/types";
+import type { GapAnalysisResult, TargetTrack, TrackCategory } from "@/lib/types";
+import { TARGET_TRACKS, TRACK_CATEGORIES } from "@/lib/types";
 import { cn, formatFileSize } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MatchGauge } from "@/components/resume/match-gauge";
 import { BulletComparisonCard } from "@/components/resume/bullet-comparison-card";
-
-const SAMPLE_JDS: Record<TargetTrack, string> = {
-  "Off-Campus SDE-1":
-    "Seeking an SDE-1 to design scalable APIs and backend services. Strong Data Structures & Algorithms, OOP, SQL/PostgreSQL, REST APIs, Redis caching, Git, unit testing, and Docker/AWS experience required.",
-  "BARC/ISRO CS":
-    "Scientific Officer CS role testing core CS fundamentals: Operating Systems (virtual memory, paging, scheduling, deadlocks), DBMS (BCNF, ACID, indexing), Computer Networks (TCP congestion control, routing, HTTP/TLS), COA (pipelining, caching), Compilers, and C/C++.",
-  "Backend Engineer":
-    "Backend Engineer designing high-throughput APIs backed by PostgreSQL + pgvector. Requires async I/O, B+ tree indexing, MVCC isolation levels, message queues (Kafka/RabbitMQ), Redis rate limiting, OpenTelemetry, Docker, and p99 latency optimization.",
-};
 
 function ResumeStudioContent() {
   const router = useRouter();
@@ -52,7 +43,9 @@ function ResumeStudioContent() {
 
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [targetTrack, setTargetTrack] = useState<TargetTrack>(initialTrack);
+  const [categoryFilter, setCategoryFilter] = useState<TrackCategory>("All");
+  const [targetTrack, setTargetTrack] = useState<string>(initialTrack);
+  const [customTrackMode, setCustomTrackMode] = useState(false);
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
   const [jobDescription, setJobDescription] = useState("");
@@ -242,34 +235,82 @@ function ResumeStudioContent() {
           onSubmit={handleAnalyze}
           className="lg:col-span-5 space-y-5 rounded-xl border border-border bg-card p-5"
         >
-          {/* Segmented Track Switcher */}
-          <div className="space-y-2">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Target Track
-            </label>
-            <div className="grid grid-cols-1 gap-1 rounded-lg border border-border bg-muted/50 p-1">
-              {TARGET_TRACKS.map((track) => {
-                const active = targetTrack === track.value;
-                return (
-                  <button
-                    key={track.value}
-                    type="button"
-                    onClick={() => setTargetTrack(track.value)}
-                    className={cn(
-                      "flex items-center justify-between rounded-md px-3 py-1.5 text-left text-xs font-medium transition-all",
-                      active
-                        ? "bg-background text-foreground shadow-sm border border-border/80"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <span>{track.label}</span>
-                    {active && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    )}
-                  </button>
-                );
-              })}
+          {/* Category Filter + 10 Multi-Domain Tracks + Custom Role */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Target Domain &amp; Track
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomTrackMode((m) => !m);
+                  if (!customTrackMode) setTargetTrack("");
+                  else setTargetTrack("Off-Campus SDE-1");
+                }}
+                className="text-[11px] font-medium text-primary hover:underline"
+              >
+                {customTrackMode ? "Pick preset track" : "+ Custom role"}
+              </button>
             </div>
+
+            {customTrackMode ? (
+              <Input
+                value={targetTrack}
+                onChange={(e) => setTargetTrack(e.target.value)}
+                placeholder="e.g. Biomedical Engineer, Finance Analyst, Civil Site Lead..."
+                className="h-9 text-xs"
+              />
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-1">
+                  {TRACK_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat)}
+                      className={cn(
+                        "rounded px-2 py-0.5 text-[10px] font-medium transition-colors",
+                        categoryFilter === cat
+                          ? "bg-foreground text-background"
+                          : "bg-muted text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid max-h-[210px] grid-cols-1 gap-1 overflow-y-auto rounded-lg border border-border bg-muted/50 p-1">
+                  {TARGET_TRACKS.filter(
+                    (t) => categoryFilter === "All" || t.category === categoryFilter
+                  ).map((track) => {
+                    const active = targetTrack === track.value;
+                    return (
+                      <button
+                        key={track.value}
+                        type="button"
+                        onClick={() => setTargetTrack(track.value)}
+                        className={cn(
+                          "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium transition-all",
+                          active
+                            ? "bg-background text-foreground shadow-sm border border-border/80"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        <span className="truncate">{track.label}</span>
+                        <span className="shrink-0 flex items-center gap-1.5 text-[10px] font-normal text-muted-foreground">
+                          <span className="hidden sm:inline">{track.category}</span>
+                          {active && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
 
           {/* PDF Dropzone */}
@@ -374,7 +415,10 @@ function ResumeStudioContent() {
               </label>
               <button
                 type="button"
-                onClick={() => setJobDescription(SAMPLE_JDS[targetTrack])}
+                onClick={() => {
+                  const found = TARGET_TRACKS.find((t) => t.value === targetTrack);
+                  setJobDescription(found?.sampleJd ?? TARGET_TRACKS[0].sampleJd);
+                }}
                 className="text-[11px] font-medium text-primary hover:underline"
               >
                 Insert sample JD

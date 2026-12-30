@@ -1,4 +1,4 @@
-"""Curated CS Quiz & Flashcard bank covering SDE-1, BARC/ISRO CS & Backend tracks."""
+"""Multi-domain Quiz & Flashcard bank covering CS, Data/AI, Cloud, ECE, Mechanical, Civil, Product & Design."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ router = APIRouter(prefix="/api/practice", tags=["Practice Hub"])
 
 class PracticeQuestion(BaseModel):
     id: str
+    category: str
     subject: str
     track: str
     difficulty: int
@@ -23,238 +24,399 @@ class PracticeQuestion(BaseModel):
 
 
 PRACTICE_BANK: list[PracticeQuestion] = [
+    # --- SOFTWARE & CS ---
     PracticeQuestion(
         id="os-tlb-1",
+        category="Software & CS",
         subject="Operating Systems",
         track="BARC/ISRO CS",
         difficulty=3,
-        prompt=(
-            "A system uses a 2-level page table, 100 ns memory access, 10 ns TLB lookup, "
-            "and a 90% TLB hit rate. What is the Effective Memory Access Time (EMAT)?"
-        ),
+        prompt="With a 2-level page table, 100 ns memory access, 10 ns TLB lookup, and 90% TLB hit rate, what is EMAT?",
         answer_summary="130 ns = 0.90 × (10 + 100) + 0.10 × (10 + 3×100)",
         options=["110 ns", "120 ns", "130 ns", "140 ns"],
         correct_index=2,
-        explanation=(
-            "On a TLB hit (90%), time = 10 ns (TLB) + 100 ns (data) = 110 ns. "
-            "On a TLB miss (10%), a 2-level page table needs 2 lookups + 1 data access = 300 ns, "
-            "plus 10 ns TLB = 310 ns. EMAT = 0.9×110 + 0.1×310 = 99 + 31 = 130 ns."
-        ),
+        explanation="Hit (90%): 10 + 100 = 110 ns. Miss (10%): 10 + 3×100 = 310 ns. EMAT = 99 + 31 = 130 ns.",
     ),
     PracticeQuestion(
         id="os-deadlock-2",
+        category="Software & CS",
         subject="Operating Systems",
         track="BARC/ISRO CS",
         difficulty=2,
         prompt="Which Coffman condition is broken by imposing a strict global ordering on lock acquisition?",
-        answer_summary="Circular Wait — ordered acquisition prevents cycles in the resource-allocation graph.",
+        answer_summary="Circular Wait — ordered acquisition prevents cycles in the wait-for graph.",
         options=["Mutual Exclusion", "Hold and Wait", "No Preemption", "Circular Wait"],
         correct_index=3,
-        explanation=(
-            "If every thread acquires locks in strictly increasing lock ID order (L1 < L2 < ... < Lk), "
-            "no cycle can ever form in the wait-for graph, eliminating Circular Wait."
-        ),
-    ),
-    PracticeQuestion(
-        id="os-mutex-3",
-        subject="Operating Systems",
-        track="Off-Campus SDE-1",
-        difficulty=3,
-        prompt="What is the primary semantic difference between a mutex and a binary semaphore?",
-        answer_summary="Mutex enforces thread ownership (only owner unlocks) and supports priority inheritance.",
-        options=[
-            "Semaphores only work on single-core CPUs",
-            "A mutex enforces ownership; only the locking thread may unlock it",
-            "A binary semaphore prevents priority inversion automatically",
-            "Mutexes cannot be used between threads in the same process",
-        ],
-        correct_index=1,
-        explanation=(
-            "Mutexes track ownership, enabling safe unlock enforcement and priority inheritance. "
-            "Semaphores are signaling counters without ownership—any thread can call signal()/post()."
-        ),
+        explanation="Acquiring locks strictly in ascending ID order prevents wait-for cycles, breaking Circular Wait.",
     ),
     PracticeQuestion(
         id="dbms-bcnf-1",
+        category="Software & CS",
         subject="DBMS",
         track="BARC/ISRO CS",
         difficulty=3,
         prompt="Which property is guaranteed by 3NF decomposition but NOT always by BCNF decomposition?",
-        answer_summary="Dependency preservation (both 3NF and BCNF guarantee lossless-join).",
-        options=[
-            "Lossless-join decomposition",
-            "Elimination of all redundancy",
-            "Dependency preservation",
-            "Atomicity of attributes",
-        ],
+        answer_summary="Dependency preservation (both guarantee lossless-join).",
+        options=["Lossless-join decomposition", "Elimination of all redundancy", "Dependency preservation", "Atomicity"],
         correct_index=2,
-        explanation=(
-            "Every relation can be decomposed into BCNF with lossless-join, yet some functional "
-            "dependencies may span multiple resulting tables. 3NF always achieves both lossless-join "
-            "and dependency preservation."
-        ),
+        explanation="BCNF guarantees lossless-join, but some functional dependencies may span decomposed tables. 3NF guarantees both.",
     ),
     PracticeQuestion(
         id="dbms-mvcc-2",
+        category="Software & CS",
         subject="DBMS",
         track="Backend Engineer",
         difficulty=4,
-        prompt="Under PostgreSQL MVCC, why is periodic VACUUM essential even if you never run DELETE?",
-        answer_summary="UPDATE creates dead tuples, bloat, and risks transaction ID (TXID) wraparound.",
+        prompt="Under PostgreSQL MVCC, why is VACUUM essential even if you never run DELETE?",
+        answer_summary="UPDATE creates dead tuples, bloat, and old TXIDs risking wraparound.",
         options=[
-            "PostgreSQL doesn't update indexes during INSERT",
+            "Indexes don't update on INSERT",
             "UPDATE writes new row versions leaving dead tuples and old TXIDs",
-            "VACUUM compiles SQL queries into native machine code",
-            "VACUUM disables Read Committed isolation automatically",
+            "VACUUM compiles SQL into machine code",
+            "VACUUM disables Read Committed isolation",
         ],
         correct_index=1,
-        explanation=(
-            "In MVCC, every UPDATE marks the old tuple's xmax and appends a new tuple. "
-            "VACUUM reclaims dead tuples, updates the visibility map for Index-Only Scans, "
-            "and freezes old TXIDs to prevent wraparound."
-        ),
-    ),
-    PracticeQuestion(
-        id="dbms-index-3",
-        subject="DBMS",
-        track="Backend Engineer",
-        difficulty=3,
-        prompt=(
-            "Which index best speeds up: SELECT status FROM orders WHERE user_id = $1 "
-            "ORDER BY created_at DESC LIMIT 20?"
-        ),
-        answer_summary="Composite covering index: (user_id, created_at DESC) INCLUDE (status).",
-        options=[
-            "Hash index on status",
-            "Single-column index on created_at",
-            "(user_id, created_at DESC) INCLUDE (status)",
-            "(status, user_id, created_at)",
-        ],
-        correct_index=2,
-        explanation=(
-            "Put the equality filter (user_id) first, the sort column (created_at DESC) second, "
-            "and INCLUDE (status) so PostgreSQL can satisfy the query with an Index-Only Scan."
-        ),
+        explanation="Every UPDATE appends a new tuple and marks the old one's xmax. VACUUM reclaims dead tuples and prevents TXID wraparound.",
     ),
     PracticeQuestion(
         id="cn-tcp-1",
+        category="Software & CS",
         subject="Computer Networks",
         track="BARC/ISRO CS",
         difficulty=4,
-        prompt=(
-            "In TCP Reno during Congestion Avoidance with cwnd = 32 MSS, a retransmission "
-            "timeout occurs. What are the new values of ssthresh and cwnd?"
-        ),
-        answer_summary="ssthresh = 16 MSS (cwnd/2), cwnd = 1 MSS (re-enters Slow Start).",
-        options=[
-            "ssthresh = 16 MSS, cwnd = 19 MSS",
-            "ssthresh = 16 MSS, cwnd = 1 MSS",
-            "ssthresh = 32 MSS, cwnd = 16 MSS",
-            "ssthresh = 8 MSS, cwnd = 1 MSS",
-        ],
+        prompt="In TCP Reno during Congestion Avoidance with cwnd = 32 MSS, a timeout occurs. What are new ssthresh and cwnd?",
+        answer_summary="ssthresh = 16 MSS, cwnd = 1 MSS (Slow Start).",
+        options=["ssthresh=16, cwnd=19", "ssthresh=16, cwnd=1", "ssthresh=32, cwnd=16", "ssthresh=8, cwnd=1"],
         correct_index=1,
-        explanation=(
-            "A timeout indicates severe congestion: TCP sets ssthresh = cwnd/2 (16 MSS) and resets "
-            "cwnd = 1 MSS to restart Slow Start. (3 duplicate ACKs trigger Fast Recovery with cwnd = ssthresh + 3 MSS.)"
-        ),
-    ),
-    PracticeQuestion(
-        id="cn-http-2",
-        subject="Computer Networks",
-        track="Backend Engineer",
-        difficulty=3,
-        prompt="Why does HTTP/3 replace TCP with QUIC (built on UDP)?",
-        answer_summary="Eliminates TCP-level head-of-line blocking across multiplexed streams and cuts handshake RTT.",
-        options=[
-            "UDP guarantees in-order packet delivery without ACKs",
-            "To eliminate TCP-level head-of-line blocking between multiplexed streams",
-            "Because HTTP/2 did not support TLS encryption",
-            "To bypass DNS resolution completely",
-        ],
-        correct_index=1,
-        explanation=(
-            "In HTTP/2, one lost TCP packet stalls all multiplexed streams sharing that connection. "
-            "QUIC handles independent stream loss recovery over UDP and embeds TLS 1.3 for 1-RTT/0-RTT handshakes."
-        ),
+        explanation="On timeout, TCP halves ssthresh (16 MSS) and resets cwnd to 1 MSS. (3 dup ACKs enter Fast Recovery: cwnd = ssthresh + 3.)",
     ),
     PracticeQuestion(
         id="coa-pipe-1",
+        category="Software & CS",
         subject="COA",
         track="BARC/ISRO CS",
         difficulty=4,
-        prompt=(
-            "In a 5-stage RISC pipeline (IF, ID, EX, MEM, WB) with full forwarding, which "
-            "hazard still forces at least a 1-cycle stall bubble?"
-        ),
-        answer_summary="Load-use RAW hazard (data isn't available until after the MEM stage).",
-        options=[
-            "ALU-to-ALU RAW hazard",
-            "Load-use RAW hazard",
-            "WAW hazard",
-            "Structural hazard on separate I/D caches",
-        ],
+        prompt="In a 5-stage RISC pipeline with full forwarding, which hazard still stalls at least 1 cycle?",
+        answer_summary="Load-use RAW hazard (memory data arrives after MEM).",
+        options=["ALU-to-ALU RAW", "Load-use RAW", "WAW hazard", "Structural hazard on split caches"],
         correct_index=1,
-        explanation=(
-            "An ALU result can be forwarded from the EX/MEM register to the next instruction's EX stage, "
-            "but a load value only emerges after MEM, forcing 1 stall cycle for an immediately dependent instruction."
-        ),
+        explanation="A loaded value is only ready after MEM, forcing 1 stall bubble if the very next instruction reads it.",
     ),
     PracticeQuestion(
-        id="dsa-dijkstra-1",
-        subject="DSA",
-        track="Off-Campus SDE-1",
-        difficulty=3,
-        prompt="Why can Dijkstra's algorithm produce incorrect shortest paths when negative edge weights exist?",
-        answer_summary="It greedily finalizes vertices assuming path costs can never decrease later.",
-        options=[
-            "Binary heaps cannot store negative integers",
-            "Greedy settlement assumes adding an edge never decreases path cost",
-            "It only works on directed acyclic graphs (DAGs)",
-            "It runs in O(V^2) instead of O(VE)",
-        ],
-        correct_index=1,
-        explanation=(
-            "Once Dijkstra pops the minimum-distance vertex u, it assumes no alternate path can beat dist[u]. "
-            "A negative edge encountered later can violate that invariant; use Bellman-Ford instead."
-        ),
-    ),
-    PracticeQuestion(
-        id="dsa-lru-2",
+        id="dsa-lru-1",
+        category="Software & CS",
         subject="DSA",
         track="Off-Campus SDE-1",
         difficulty=3,
         prompt="Which data-structure pairing achieves O(1) get() and put() for an LRU Cache?",
-        answer_summary="Hash map (key → node) + Doubly linked list ordered by recency.",
-        options=[
-            "Sorted array + binary search",
-            "Hash map + singly linked list",
-            "Hash map + doubly linked list with sentinel nodes",
-            "Min-heap + stack",
-        ],
+        answer_summary="Hash map (key → node) + Doubly linked list with sentinels.",
+        options=["Sorted array + binary search", "Hash map + singly linked list", "Hash map + doubly linked list", "Min-heap + stack"],
         correct_index=2,
-        explanation=(
-            "A doubly linked list supports O(1) arbitrary node removal and move-to-front given the node "
-            "pointer stored in the hash map. Dummy head/tail sentinels simplify edge cases cleanly."
-        ),
+        explanation="Hash map provides O(1) lookup and DLL supports O(1) removal and move-to-front using dummy sentinels.",
+    ),
+    PracticeQuestion(
+        id="dsa-dijkstra-2",
+        category="Software & CS",
+        subject="DSA",
+        track="Off-Campus SDE-1",
+        difficulty=3,
+        prompt="Why does Dijkstra fail with negative edge weights?",
+        answer_summary="Greedy settlement assumes adding an edge never decreases path cost.",
+        options=["Heaps disallow negatives", "Greedy finalization assumes non-decreasing path costs", "Works only on DAGs", "Time complexity blows up"],
+        correct_index=1,
+        explanation="Once a vertex is popped, Dijkstra never revisits it; a later negative edge could shorten that distance. Use Bellman-Ford.",
     ),
     PracticeQuestion(
         id="sd-cache-1",
+        category="Software & CS",
         subject="System Design",
         track="Backend Engineer",
         difficulty=4,
-        prompt="Which technique most directly stops 10,000 concurrent requests from hitting the DB when a hot cache key expires?",
-        answer_summary="Request coalescing (singleflight / distributed lock) + jittered TTLs.",
+        prompt="What most directly stops 10,000 concurrent misses from hitting Postgres when a hot cache key expires?",
+        answer_summary="Request coalescing (singleflight) + jittered TTLs.",
+        options=["60s DB timeouts", "Request coalescing (singleflight)", "No TTL ever", "Disabling Redis AOF"],
+        correct_index=1,
+        explanation="Singleflight ensures only one caller recomputes the missing key while peers wait for the fresh cache entry.",
+    ),
+    # --- DATA & CLOUD ---
+    PracticeQuestion(
+        id="ml-imbalance-1",
+        category="Data & Cloud",
+        subject="Machine Learning",
+        track="Data Science & ML",
+        difficulty=3,
+        prompt="On a fraud dataset with only 0.2% positive cases, which metric is most informative?",
+        answer_summary="PR-AUC (Precision-Recall AUC) focuses directly on the rare positive class.",
+        options=["Overall accuracy", "R-squared", "PR-AUC (Precision-Recall AUC)", "Mean Absolute Error"],
+        correct_index=2,
+        explanation="Predicting all negatives yields 99.8% accuracy. PR-AUC penalizes false positives against the tiny positive class directly.",
+    ),
+    PracticeQuestion(
+        id="ml-attention-2",
+        category="Data & Cloud",
+        subject="Deep Learning",
+        track="Data Science & ML",
+        difficulty=4,
+        prompt="Why do Transformers scale attention dot products by 1 / sqrt(d_k) before softmax?",
+        answer_summary="Prevents dot-product variance from saturating softmax and vanishing gradients.",
+        options=["To speed up matrix multiply", "To keep variance ~1 so softmax gradients don't vanish", "To make keys orthogonal", "To reduce parameter count"],
+        correct_index=1,
+        explanation="Dot-product variance grows linearly with d_k, pushing softmax into flat tails with near-zero gradients unless scaled.",
+    ),
+    PracticeQuestion(
+        id="ml-leak-3",
+        category="Data & Cloud",
+        subject="Statistics & MLOps",
+        track="Data Science & ML",
+        difficulty=3,
+        prompt="Which issue occurs when production input distribution P(X) changes while P(y|X) stays constant?",
+        answer_summary="Data drift (covariate shift), detectable via PSI or KS tests.",
+        options=["Concept drift", "Data drift (covariate shift)", "Label leakage", "Gradient explosion"],
+        correct_index=1,
+        explanation="Data drift changes feature distributions P(X) and can be monitored immediately without waiting for ground-truth labels.",
+    ),
+    PracticeQuestion(
+        id="cloud-docker-1",
+        category="Data & Cloud",
+        subject="Containers",
+        track="Cloud & DevOps",
+        difficulty=3,
+        prompt="Which two Linux kernel features isolate containers and limit their CPU/RAM?",
+        answer_summary="Namespaces (isolation) and cgroups (resource quotas).",
+        options=["Hypervisors & BIOS", "Namespaces & cgroups", "Swap & cron", "iptables & DHCP"],
+        correct_index=1,
+        explanation="Namespaces isolate PID/net/mount views; cgroups enforce CPU, memory, and I/O limits without booting a guest kernel.",
+    ),
+    PracticeQuestion(
+        id="cloud-k8s-2",
+        category="Data & Cloud",
+        subject="Kubernetes",
+        track="Cloud & DevOps",
+        difficulty=3,
+        prompt="Which Kubernetes probe stops sending traffic to a busy pod WITHOUT restarting it?",
+        answer_summary="Readiness probe (removes pod IP from Service endpoints).",
+        options=["Liveness probe", "Readiness probe", "Startup probe", "CronJob trigger"],
+        correct_index=1,
+        explanation="Failing readiness removes the pod from load-balancer endpoints until healthy again; failing liveness restarts the container.",
+    ),
+    PracticeQuestion(
+        id="cloud-sre-3",
+        category="Data & Cloud",
+        subject="SRE & IaC",
+        track="Cloud & DevOps",
+        difficulty=3,
+        prompt="If an API's monthly SLO is 99.9% uptime, what is its approximate monthly error budget?",
+        answer_summary="~43.8 minutes of allowed downtime per 30.4-day month.",
+        options=["4.3 minutes", "43.8 minutes", "4.3 hours", "1.4 hours"],
+        correct_index=1,
+        explanation="0.1% of 30.4 days (43,800 minutes) equals ~43.8 minutes. Error budgets balance release velocity against reliability.",
+    ),
+    # --- CORE ENGINEERING (ECE / MECH / CIVIL) ---
+    PracticeQuestion(
+        id="ece-timing-1",
+        category="Core Engineering",
+        subject="Digital & VLSI",
+        track="Electronics & Embedded (ECE)",
+        difficulty=3,
+        prompt="In synchronous digital circuits, which timing violation can be fixed by lowering the clock frequency?",
+        answer_summary="Setup time violation (hold violations are clock-period independent).",
+        options=["Hold time violation", "Setup time violation", "Latch-up", "Thermal runaway"],
+        correct_index=1,
+        explanation="Lowering clock frequency widens the period before the next capture edge, fixing setup violations. Hold needs added delay.",
+    ),
+    PracticeQuestion(
+        id="ece-comm-2",
+        category="Core Engineering",
+        subject="Embedded Systems",
+        track="Electronics & Embedded (ECE)",
+        difficulty=2,
+        prompt="Which serial protocol uses 2 open-drain wires with pull-up resistors and supports 7-bit device addressing?",
+        answer_summary="I2C (SDA & SCL lines with ACK/NACK and multi-slave addressing).",
+        options=["UART", "SPI", "I2C", "RS-232"],
+        correct_index=2,
+        explanation="I2C runs over SDA/SCL open-drain lines with pull-ups, enabling multiple sensors on just 2 MCU pins.",
+    ),
+    PracticeQuestion(
+        id="ece-dsp-3",
+        category="Core Engineering",
+        subject="Signals & Systems",
+        track="Electronics & Embedded (ECE)",
+        difficulty=3,
+        prompt="A 1.8 kHz analog signal is sampled at 2.4 kHz with no anti-aliasing filter. What alias frequency appears?",
+        answer_summary="600 Hz (|fs - fm| = |2.4 - 1.8| = 0.6 kHz).",
+        options=["300 Hz", "600 Hz", "1.2 kHz", "4.2 kHz"],
+        correct_index=1,
+        explanation="Because fs (2.4 kHz) < 2·fm (3.6 kHz), aliasing folds the signal to |2.4 − 1.8| = 0.6 kHz (600 Hz).",
+    ),
+    PracticeQuestion(
+        id="ece-rtos-4",
+        category="Core Engineering",
+        subject="RTOS & C",
+        track="Electronics & Embedded (ECE)",
+        difficulty=3,
+        prompt="Why must a global flag written inside an ISR and read in main() be marked `volatile` in C?",
+        answer_summary="Prevents the compiler from caching it in a register or optimizing away reads.",
+        options=["Makes operations atomic", "Prevents compiler optimization/register caching", "Stores variable in Flash", "Enables DMA transfers"],
+        correct_index=1,
+        explanation="`volatile` forces memory reload on every access because external hardware/ISRs can alter the value unexpectedly.",
+    ),
+    PracticeQuestion(
+        id="mech-carnot-1",
+        category="Core Engineering",
+        subject="Thermodynamics",
+        track="Mechanical & Aerospace",
+        difficulty=2,
+        prompt="What is the maximum theoretical efficiency of a heat engine operating between 900 K and 300 K?",
+        answer_summary="66.7% (η = 1 − T_c / T_h = 1 − 300 / 900).",
+        options=["33.3%", "50.0%", "66.7%", "75.0%"],
+        correct_index=2,
+        explanation="Carnot efficiency uses absolute temperatures in Kelvin: 1 − 300/900 = 2/3 ≈ 66.7%.",
+    ),
+    PracticeQuestion(
+        id="mech-som-2",
+        category="Core Engineering",
+        subject="Strength of Materials",
+        track="Mechanical & Aerospace",
+        difficulty=3,
+        prompt="Which yield criterion best predicts failure in brittle materials like cast iron?",
+        answer_summary="Maximum Principal Stress theory (Rankine).",
+        options=["Von Mises (Distortion Energy)", "Tresca (Max Shear)", "Maximum Principal Stress (Rankine)", "Euler Buckling"],
+        correct_index=2,
+        explanation="Brittle materials fail abruptly in tension rather than yielding by shear, so Rankine's Maximum Principal Stress theory applies.",
+    ),
+    PracticeQuestion(
+        id="mech-heat-3",
+        category="Core Engineering",
+        subject="Heat Transfer",
+        track="Mechanical & Aerospace",
+        difficulty=3,
+        prompt="When is the lumped capacitance method valid for transient thermal analysis?",
+        answer_summary="When Biot number Bi = h·L_c / k < 0.1.",
+        options=["Re > 4000", "Bi < 0.1", "Nu = 1", "Pr > 10"],
+        correct_index=1,
+        explanation="Bi < 0.1 implies negligible internal conduction resistance compared to surface convection, so temperature stays nearly uniform.",
+    ),
+    PracticeQuestion(
+        id="civil-rcc-1",
+        category="Core Engineering",
+        subject="RCC Design",
+        track="Civil & Structural",
+        difficulty=2,
+        prompt="Why does IS 456 prefer under-reinforced concrete beams over over-reinforced beams?",
+        answer_summary="Tension steel yields first, giving ductile warning before failure.",
         options=[
-            "Increasing database connection timeout to 60s",
-            "Request coalescing (singleflight) so only one worker recomputes the key",
-            "Storing all keys without TTL indefinitely",
-            "Disabling Redis persistence (RDB/AOF)",
+            "Uses zero stirrups",
+            "Steel yields first giving visible cracks & ductile warning",
+            "Prevents all creep permanently",
+            "Allows half the cement content",
         ],
         correct_index=1,
-        explanation=(
-            "Request coalescing/singleflight ensures only one caller queries the database on a miss while "
-            "others wait for the populated value. Combining this with jittered TTLs prevents thundering herds."
-        ),
+        explanation="Over-reinforced beams suffer sudden brittle concrete crushing with zero warning; under-reinforced beams deform visibly first.",
+    ),
+    PracticeQuestion(
+        id="civil-geo-2",
+        category="Core Engineering",
+        subject="Geotechnical",
+        track="Civil & Structural",
+        difficulty=3,
+        prompt="Which soil condition is most susceptible to seismic liquefaction?",
+        answer_summary="Loose, saturated, cohesionless fine sand under rapid cyclic loading.",
+        options=["Dry dense gravel", "Stiff over-consolidated clay", "Loose saturated cohesionless sand", "Intact granite bedrock"],
+        correct_index=2,
+        explanation="Undrained cyclic loading spikes pore water pressure u until effective stress σ' = σ − u drops near zero.",
+    ),
+    PracticeQuestion(
+        id="civil-cpm-3",
+        category="Core Engineering",
+        subject="Construction Mgmt",
+        track="Civil & Structural",
+        difficulty=2,
+        prompt="In CPM scheduling, what is the Total Float of every activity on the Critical Path?",
+        answer_summary="Zero — any slip delays overall project completion.",
+        options=["Infinity", "Half its duration", "Zero", "Equal to Free Float + 1"],
+        correct_index=2,
+        explanation="The Critical Path is the longest dependency chain, leaving zero schedule buffer (Total Float = 0).",
+    ),
+    # --- PRODUCT & DESIGN ---
+    PracticeQuestion(
+        id="pm-rice-1",
+        category="Product & Design",
+        subject="Product Strategy",
+        track="Product & Business Analyst",
+        difficulty=2,
+        prompt="What is the exact formula for the RICE prioritization score?",
+        answer_summary="(Reach × Impact × Confidence) / Effort",
+        options=[
+            "(Reach + Impact) × Effort",
+            "(Reach × Impact × Confidence) / Effort",
+            "(Revenue × Cost) / Impact",
+            "(Impact × Effort) / Reach",
+        ],
+        correct_index=1,
+        explanation="RICE weighs how many users are reached, impact magnitude, and confidence divided by engineering effort.",
+    ),
+    PracticeQuestion(
+        id="pm-ab-2",
+        category="Product & Design",
+        subject="Analytics & A/B",
+        track="Product & Business Analyst",
+        difficulty=3,
+        prompt="Why is stopping an A/B test early the first time p < 0.05 a statistical error?",
+        answer_summary="Repeated peeking inflates the false-positive (Type-I error) rate above 5%.",
+        options=[
+            "Reduces sample variance",
+            "Inflates Type-I false positive rate well beyond 5%",
+            "Guarantees causal lift",
+            "Violates SQL normalization",
+        ],
+        correct_index=1,
+        explanation="Checking significance repeatedly adds multiple opportunities for random noise to dip below 0.05.",
+    ),
+    PracticeQuestion(
+        id="ux-wcag-1",
+        category="Product & Design",
+        subject="Accessibility",
+        track="UI/UX & Product Design",
+        difficulty=2,
+        prompt="Under WCAG 2.2 AA, what is the minimum contrast ratio for normal body text?",
+        answer_summary="4.5 : 1 (3:1 for large text ≥ 18pt or bold ≥ 14pt).",
+        options=["2.0 : 1", "3.0 : 1", "4.5 : 1", "10.0 : 1"],
+        correct_index=2,
+        explanation="Normal body copy requires at least 4.5:1 luminance contrast for readability across lighting conditions and low vision.",
+    ),
+    PracticeQuestion(
+        id="ux-tokens-2",
+        category="Product & Design",
+        subject="Design Systems",
+        track="UI/UX & Product Design",
+        difficulty=3,
+        prompt="Why do mature design systems separate 'primitive' tokens from 'semantic' tokens?",
+        answer_summary="Semantic tokens map intent so dark/light themes swap cleanly without changing components.",
+        options=[
+            "To double CSS bundle size",
+            "So components reference intent and themes swap without edits",
+            "To replace Figma completely",
+            "To hide colors from developers",
+        ],
+        correct_index=1,
+        explanation="Primitives hold raw hues (e.g. indigo-500); semantics encode intent (e.g. --primary), making theming effortless.",
+    ),
+    PracticeQuestion(
+        id="ux-research-3",
+        category="Product & Design",
+        subject="User Research",
+        track="UI/UX & Product Design",
+        difficulty=2,
+        prompt="Which prompt is best during a moderated usability test?",
+        answer_summary="Give a realistic goal-based scenario and observe behavior silently.",
+        options=[
+            "Do you like how clean this button looks?",
+            "Show me how you would export last month's invoice.",
+            "Isn't this checkout much faster than before?",
+            "Would you pay $10/mo for this feature?",
+        ],
+        correct_index=1,
+        explanation="Task-based scenarios avoid leading/politeness bias and reveal real friction points through observed actions.",
     ),
 ]
 
@@ -262,13 +424,16 @@ PRACTICE_BANK: list[PracticeQuestion] = [
 @router.get(
     "/questions",
     response_model=list[PracticeQuestion],
-    summary="Fetch curated CS quiz & flashcard questions filtered by track or subject",
+    summary="Fetch curated multi-domain quiz & flashcard questions",
 )
 async def get_practice_questions(
+    category: Optional[str] = Query(default=None),
     track: Optional[str] = Query(default=None),
     subject: Optional[str] = Query(default=None),
 ) -> list[PracticeQuestion]:
     items = PRACTICE_BANK
+    if category and category != "All":
+        items = [q for q in items if q.category == category]
     if track and track != "All":
         items = [q for q in items if q.track == track]
     if subject and subject != "All":

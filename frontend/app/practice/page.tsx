@@ -15,17 +15,17 @@ import {
   XCircle,
 } from "lucide-react";
 import { getPracticeQuestions } from "@/lib/api";
-import type { PracticeQuestion } from "@/lib/types";
+import type { PracticeQuestion, TrackCategory } from "@/lib/types";
+import { TRACK_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
-const TRACK_FILTERS = ["All", "Off-Campus SDE-1", "BARC/ISRO CS", "Backend Engineer"];
 const MASTERED_STORAGE_KEY = "prepforge-mastered-cards";
 
 export default function PracticeHubPage() {
   const [mode, setMode] = useState<"flashcards" | "quiz">("flashcards");
-  const [track, setTrack] = useState("All");
+  const [category, setCategory] = useState<TrackCategory>("All");
   const [subject, setSubject] = useState("All");
   const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +57,7 @@ export default function PracticeHubPage() {
     let active = true;
     setLoading(true);
     setError(null);
-    getPracticeQuestions({ track })
+    getPracticeQuestions({ category })
       .then((data) => {
         if (!active) return;
         setQuestions(data);
@@ -86,7 +86,7 @@ export default function PracticeHubPage() {
     return () => {
       active = false;
     };
-  }, [track]);
+  }, [category]);
 
   const subjects = useMemo(() => {
     const uniq = Array.from(new Set(questions.map((q) => q.subject)));
@@ -180,10 +180,10 @@ export default function PracticeHubPage() {
       <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">
-            CS Practice Hub
+            Practice Hub
           </h1>
           <p className="text-sm text-muted-foreground">
-            Rapid-fire flashcards &amp; timed MCQs for OS, DBMS, CN, COA, DSA, and System Design.
+            30 flashcards &amp; MCQs across CS, Data/ML, Cloud, ECE, Mechanical, Civil, Product &amp; Design.
           </p>
         </div>
 
@@ -219,21 +219,21 @@ export default function PracticeHubPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {TRACK_FILTERS.map((t) => (
+          {TRACK_CATEGORIES.map((cat) => (
             <button
-              key={t}
+              key={cat}
               type="button"
-              onClick={() => setTrack(t)}
+              onClick={() => setCategory(cat)}
               className={cn(
                 "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                track === t
+                category === cat
                   ? "border-foreground bg-foreground text-background"
                   : "border-border bg-card text-muted-foreground hover:text-foreground"
               )}
             >
-              {t}
+              {cat}
             </button>
           ))}
         </div>

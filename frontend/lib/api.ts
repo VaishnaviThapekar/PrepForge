@@ -285,7 +285,16 @@ export async function streamInterviewTurn(
 }
 
 export async function runSandboxCode(params: {
-  language: "python" | "cpp" | "java" | "sql";
+  language:
+    | "python"
+    | "javascript"
+    | "cpp"
+    | "c"
+    | "java"
+    | "sql"
+    | "bash"
+    | "r"
+    | "plaintext";
   code: string;
 }): Promise<CodeRunResponse> {
   const response = await fetch(`${API_BASE_URL}/api/code/run`, {
@@ -298,10 +307,14 @@ export async function runSandboxCode(params: {
 }
 
 export async function getPracticeQuestions(params?: {
+  category?: string;
   track?: string;
   subject?: string;
 }): Promise<PracticeQuestion[]> {
   const qs = new URLSearchParams();
+  if (params?.category && params.category !== "All") {
+    qs.set("category", params.category);
+  }
   if (params?.track && params.track !== "All") qs.set("track", params.track);
   if (params?.subject && params.subject !== "All") {
     qs.set("subject", params.subject);

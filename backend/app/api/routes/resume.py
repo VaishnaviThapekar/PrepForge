@@ -181,36 +181,94 @@ async def analyze_sample_resume(
 ) -> GapAnalysisResult:
     """Persist and analyze a built-in sample CS student resume (works in Demo or live AI mode)."""
     cleaned_track = target_track.strip() or "Off-Campus SDE-1"
-    sample_resume_text = (
-        "Aarav Sharma\n"
-        "B.Tech Computer Science Engineering (2026) | CGPA: 8.7/10\n"
-        "Skills: Python, C++, SQL, PostgreSQL, FastAPI, React, Next.js, Git, Data Structures, Algorithms, REST APIs\n"
-        "Projects:\n"
-        "- TaskFlow API: Built a RESTful task manager backend using FastAPI and PostgreSQL with JWT auth and CRUD endpoints.\n"
-        "- PathFinder Visualizer: Implemented Dijkstra and BFS graph algorithms with interactive visualization in React.\n"
-        "- MiniKV Store: Created an in-memory key-value cache in C++ supporting O(1) lookup with hash tables.\n"
-        "Experience:\n"
-        "- Software Engineering Intern, Acme Labs: Worked on backend API debugging, SQL query updates, and React UI components.\n"
-    )
-    default_jds = {
+    sample_profiles: dict[str, tuple[str, str, str]] = {
         "Off-Campus SDE-1": (
-            "Seeking SDE-1 with strong Data Structures, Algorithms, OOP, SQL, PostgreSQL, "
-            "REST APIs, Redis caching, Docker, unit testing, and distributed systems fundamentals."
+            "sample_sde_resume.pdf",
+            "Aarav Sharma | B.Tech CSE 2026 | CGPA 8.7/10\n"
+            "Skills: Python, C++, SQL, PostgreSQL, FastAPI, React, Next.js, Git, Data Structures, Algorithms, REST APIs\n"
+            "- TaskFlow API: Built a RESTful task manager backend using FastAPI and PostgreSQL with JWT auth.\n"
+            "- PathFinder Visualizer: Implemented Dijkstra and BFS graph algorithms in React.\n"
+            "- MiniKV Store: Created an in-memory key-value cache in C++ with O(1) hash table lookup.\n",
+            "Seeking SDE-1 with strong Data Structures, Algorithms, OOP, SQL, PostgreSQL, REST APIs, Redis caching, Docker, unit testing, and distributed systems fundamentals.",
         ),
         "BARC/ISRO CS": (
-            "Scientific Officer CS requiring mastery of Operating Systems (virtual memory, paging, "
-            "deadlocks, scheduling), DBMS (BCNF normalization, ACID, indexing), Computer Networks "
-            "(TCP congestion control, HTTP/TLS), COA (instruction pipelining), Compilers, and C++."
+            "sample_barc_cs_resume.pdf",
+            "Aarav Sharma | B.Tech CSE 2026 | GATE CS Ready\n"
+            "Skills: C, C++, Operating Systems, DBMS, Computer Networks, Algorithms, Data Structures, Linux, SQL\n"
+            "- Custom Shell in C: Implemented process forking, pipes, signal handling, and job control on Linux.\n"
+            "- Relational Mini-Engine: Built B+ tree indexing and 3NF schema analyzer for SQL queries.\n",
+            "Scientific Officer CS requiring mastery of Operating Systems (virtual memory, paging, deadlocks, scheduling), DBMS (BCNF normalization, ACID, indexing), Computer Networks (TCP congestion control), COA (pipelining), and C++.",
         ),
         "Backend Engineer": (
-            "Backend Engineer building scalable APIs with PostgreSQL, MVCC, B+ tree indexing, "
-            "Redis rate limiting, Kafka/RabbitMQ queues, Docker, OpenTelemetry observability, "
-            "and p99 latency optimization."
+            "sample_backend_resume.pdf",
+            "Aarav Sharma | Backend Engineer Intern\n"
+            "Skills: Python, FastAPI, PostgreSQL, SQL, Docker, Git, REST APIs, Linux\n"
+            "- Order Service: Built order CRUD microservices with async SQLAlchemy and PostgreSQL.\n"
+            "- Reporting Job: Optimized slow dashboard SQL queries for analytics exports.\n",
+            "Backend Engineer building scalable APIs with PostgreSQL, MVCC, B+ tree indexing, Redis rate limiting, Kafka/RabbitMQ queues, Docker, OpenTelemetry observability, and p99 latency optimization.",
+        ),
+        "Data Science & ML": (
+            "sample_ml_resume.pdf",
+            "Ananya Verma | B.Tech Data Science 2026\n"
+            "Skills: Python, Pandas, NumPy, scikit-learn, SQL, Statistics & Probability, Tableau\n"
+            "- Churn Predictor: Trained classification models on 50k telecom rows with cross-validation.\n"
+            "- Sales Dashboard: Built SQL + Tableau KPI views for regional demand forecasting.\n",
+            "Data Scientist / ML Engineer skilled in Python, PyTorch, XGBoost, Feature Engineering, A/B Testing, Statistics, Transformers/NLP, LLMs, and MLOps drift monitoring.",
+        ),
+        "Cloud & DevOps": (
+            "sample_devops_resume.pdf",
+            "Rohan Kulkarni | Cloud & Platform Intern\n"
+            "Skills: Linux, Docker, AWS, Git, GitHub Actions, Nginx, Python\n"
+            "- CI Pipeline: Automated container builds and test runs using GitHub Actions.\n"
+            "- Staging Infra: Deployed multi-service web apps behind Nginx reverse proxies on AWS EC2.\n",
+            "Cloud / DevOps Engineer experienced in Kubernetes, Terraform, CI/CD, AWS, Prometheus, Grafana, OpenTelemetry, Helm, Linux internals, and SRE SLO management.",
+        ),
+        "Electronics & Embedded (ECE)": (
+            "sample_ece_resume.pdf",
+            "Meera Nair | B.Tech ECE 2026 | CGPA 8.9/10\n"
+            "Skills: Embedded C, STM32, Arduino, Verilog, PCB Design, KiCad, MATLAB, UART, SPI, I2C\n"
+            "- Smart Motor Controller: Developed STM32 firmware reading encoder feedback over SPI with PID control.\n"
+            "- Traffic FSM in Verilog: Synthesized and simulated a finite-state controller on Xilinx FPGA.\n",
+            "Electronics & Embedded Engineer with strong VLSI/Verilog, FPGA, RTOS/FreeRTOS, Embedded C, UART/SPI/I2C/CAN Bus, Digital Signal Processing, Control Systems, Op-Amps, and Oscilloscope validation.",
+        ),
+        "Mechanical & Aerospace": (
+            "sample_mechanical_resume.pdf",
+            "Kabir Patel | B.Tech Mechanical 2026\n"
+            "Skills: SolidWorks, AutoCAD, ANSYS, CAD/CAM, Thermodynamics, Strength of Materials, Fluid Mechanics\n"
+            "- Formula Student Upright: Modeled aluminum suspension upright in SolidWorks and ran static FEA.\n"
+            "- Heat Exchanger Lab: Evaluated fin efficiency and convective heat transfer rates across Reynolds regimes.\n",
+            "Mechanical Design Engineer skilled in SolidWorks, CATIA, ANSYS, FEA, CFD, GD&T, Heat Transfer, Manufacturing Processes, CNC Machining, and Six Sigma Lean optimization.",
+        ),
+        "Civil & Structural": (
+            "sample_civil_resume.pdf",
+            "Priya Deshmukh | B.Tech Civil Engineering 2026\n"
+            "Skills: AutoCAD, STAAD.Pro, Structural Analysis, Concrete Technology, Surveying, Quantity Estimation\n"
+            "- G+4 RCC Building Design: Modeled beams, columns, and slabs in STAAD.Pro as per IS 456 codes.\n"
+            "- Soil Bearing Lab: Conducted sieve analysis and shear tests for shallow foundation sizing.\n",
+            "Civil / Structural Engineer proficient in ETABS, STAAD.Pro, Revit BIM, RCC Design, IS 456 Codes, Geotechnical Engineering, Primavera P6, Transportation Engineering, and Concrete Technology.",
+        ),
+        "Product & Business Analyst": (
+            "sample_product_resume.pdf",
+            "Siddharth Rao | Product & Analytics Intern\n"
+            "Skills: SQL, Excel, Tableau, Product Management, Jira, Agile / Scrum, Market Research\n"
+            "- Checkout Funnel Study: Analyzed 120k user sessions in SQL to pinpoint mobile drop-offs.\n"
+            "- Feature Spec: Authored user stories and launch criteria for a referral campaign.\n",
+            "Product / Business Analyst with strong PRD Writing, Roadmapping, KPIs & Metrics, A/B Testing, Cohort Analysis, Funnel Optimization, Power BI, SQL, and Stakeholder Management.",
+        ),
+        "UI/UX & Product Design": (
+            "sample_ux_resume.pdf",
+            "Isha Joshi | Product Design Portfolio\n"
+            "Skills: Figma, Wireframing, Prototyping, User Research, Typography, Usability Testing\n"
+            "- FinTech App Redesign: Created interactive Figma flows simplifying bill-split journeys.\n"
+            "- Campus Events Portal: Ran 8 moderated student interviews and iterated card hierarchy.\n",
+            "UI/UX Product Designer skilled in Figma, Design Systems, Accessibility (WCAG), Information Architecture, User Journey Mapping, Prototyping, and Usability Testing.",
         ),
     }
-    resolved_jd = (job_description or "").strip() or default_jds.get(
-        cleaned_track, default_jds["Off-Campus SDE-1"]
+
+    sample_filename, sample_resume_text, default_jd = sample_profiles.get(
+        cleaned_track, sample_profiles["Off-Campus SDE-1"]
     )
+    resolved_jd = (job_description or "").strip() or default_jd
 
     parsed_resume, resume_embedding, jd_embedding, result = (
         await analyze_resume_against_jd(
@@ -221,7 +279,7 @@ async def analyze_sample_resume(
     )
 
     resume_record = Resume(
-        filename="sample_cs_student_resume.pdf",
+        filename=sample_filename,
         raw_text=sample_resume_text,
         parsed_data=parsed_resume.model_dump(),
         embedding=resume_embedding,

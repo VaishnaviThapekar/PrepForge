@@ -1,27 +1,150 @@
+export type TrackCategory =
+  | "All"
+  | "Software & CS"
+  | "Data & Cloud"
+  | "Core Engineering"
+  | "Product & Design";
+
+export const TRACK_CATEGORIES: TrackCategory[] = [
+  "All",
+  "Software & CS",
+  "Data & Cloud",
+  "Core Engineering",
+  "Product & Design",
+];
+
 export type TargetTrack =
   | "Off-Campus SDE-1"
   | "BARC/ISRO CS"
-  | "Backend Engineer";
+  | "Backend Engineer"
+  | "Data Science & ML"
+  | "Cloud & DevOps"
+  | "Electronics & Embedded (ECE)"
+  | "Mechanical & Aerospace"
+  | "Civil & Structural"
+  | "Product & Business Analyst"
+  | "UI/UX & Product Design";
 
-export const TARGET_TRACKS: {
+export interface TrackMeta {
   value: TargetTrack;
   label: string;
+  category: Exclude<TrackCategory, "All">;
   subtitle: string;
-}[] = [
+  sampleJd: string;
+  topics: string[];
+  samplePrompt: string;
+}
+
+export const TARGET_TRACKS: TrackMeta[] = [
   {
     value: "Off-Campus SDE-1",
     label: "Off-Campus SDE-1",
+    category: "Software & CS",
     subtitle: "DSA, APIs, project ownership & clean coding",
+    sampleJd:
+      "Seeking an SDE-1 to design scalable APIs and backend services. Strong Data Structures & Algorithms, OOP, SQL/PostgreSQL, REST APIs, Redis caching, Git, unit testing, and Docker/AWS experience required.",
+    topics: ["Arrays & Hashing", "Graphs & DP", "SQL Indexing", "LRU Cache", "Rate Limiting"],
+    samplePrompt:
+      "Design an LRU Cache supporting get(key) and put(key, value) in O(1) time. Code it in Python, C++, or Java inside the sandbox.",
   },
   {
     value: "BARC/ISRO CS",
     label: "BARC/ISRO CS",
+    category: "Software & CS",
     subtitle: "OS, DBMS, CN, COA, compilers & algorithms",
+    sampleJd:
+      "Scientific Officer CS role testing core CS fundamentals: Operating Systems (virtual memory, paging, scheduling, deadlocks), DBMS (BCNF, ACID, indexing), Computer Networks (TCP congestion control, routing, HTTP/TLS), COA (pipelining, caching), and C/C++.",
+    topics: ["Virtual Memory & TLB", "BCNF / 3NF Proofs", "TCP Reno", "RISC Pipelining", "Banker's Algorithm"],
+    samplePrompt:
+      "With a 2-level page table, 100 ns memory, 10 ns TLB lookup, and 90% hit rate, derive the EMAT and explain thrashing.",
   },
   {
     value: "Backend Engineer",
     label: "Backend Engineer",
+    category: "Software & CS",
     subtitle: "PostgreSQL, async systems, caching & scale",
+    sampleJd:
+      "Backend Engineer designing high-throughput APIs backed by PostgreSQL + pgvector. Requires async I/O, B+ tree indexing, MVCC isolation levels, message queues (Kafka/RabbitMQ), Redis rate limiting, OpenTelemetry, Docker, and p99 latency optimization.",
+    topics: ["PostgreSQL MVCC", "Covering Indexes", "Cache Stampedes", "Idempotency & DLQs", "p99 Tracing"],
+    samplePrompt:
+      "Your average API latency is 45 ms, yet p99 spiked to 2.4 s. Which metrics, traces, and DB locks do you inspect first?",
+  },
+  {
+    value: "Data Science & ML",
+    label: "Data Science & ML",
+    category: "Data & Cloud",
+    subtitle: "ML theory, stats, A/B tests, NLP & MLOps",
+    sampleJd:
+      "Data Scientist / ML Engineer skilled in Python, Pandas, PyTorch, scikit-learn, XGBoost, Feature Engineering, Statistics & Probability, A/B Testing, Transformers/NLP, LLMs, SQL, and MLOps drift monitoring.",
+    topics: ["Bias-Variance", "PR-AUC & Imbalance", "Data Leakage", "A/B Peeking Bias", "Drift Monitoring"],
+    samplePrompt:
+      "Your fraud dataset has 0.2% positives. Why is accuracy misleading, and how do you choose between PR-AUC and ROC-AUC?",
+  },
+  {
+    value: "Cloud & DevOps",
+    label: "Cloud & DevOps",
+    category: "Data & Cloud",
+    subtitle: "Linux, Docker, Kubernetes, Terraform & SRE",
+    sampleJd:
+      "Cloud / DevOps Engineer experienced in Linux internals, Docker, Kubernetes, Terraform IaC, CI/CD (GitHub Actions), AWS/GCP, Prometheus, Grafana, OpenTelemetry, Helm, and SRE SLO error budgets.",
+    topics: ["Namespaces & Cgroups", "CrashLoopBackOff", "TLS 1.3 & Ingress", "Terraform State", "SLOs & Error Budgets"],
+    samplePrompt:
+      "A Kubernetes Deployment enters CrashLoopBackOff in production. Walk through your exact kubectl triage sequence.",
+  },
+  {
+    value: "Electronics & Embedded (ECE)",
+    label: "Electronics & Embedded (ECE)",
+    category: "Core Engineering",
+    subtitle: "VLSI, Verilog, STM32, RTOS, SPI/I2C & DSP",
+    sampleJd:
+      "Electronics & Embedded Engineer with VLSI/Verilog, FPGA, FreeRTOS, Embedded C, STM32 microcontrollers, UART/SPI/I2C/CAN Bus, PCB Design (KiCad), MATLAB/Simulink, DSP, Control Systems, Op-Amps, and Oscilloscope debugging.",
+    topics: ["Setup & Hold Timing", "UART vs SPI vs I2C", "volatile & ISRs", "Nyquist Aliasing", "RTOS Priority Inversion"],
+    samplePrompt:
+      "A 1.8 kHz analog signal is sampled at 2.4 kHz without an anti-aliasing filter. What alias frequency appears?",
+  },
+  {
+    value: "Mechanical & Aerospace",
+    label: "Mechanical & Aerospace",
+    category: "Core Engineering",
+    subtitle: "Thermo, SOM, SolidWorks, ANSYS FEA & GD&T",
+    sampleJd:
+      "Mechanical Design Engineer proficient in SolidWorks, CATIA, ANSYS, FEA, CFD, GD&T, Thermodynamics, Heat Transfer, Fluid Mechanics, Strength of Materials, CNC Machining, and Six Sigma Lean manufacturing.",
+    topics: ["Carnot Efficiency", "Von Mises vs Tresca", "Boundary Layers", "Biot Number", "FEA Singularities"],
+    samplePrompt:
+      "In ANSYS FEA, refining the mesh around a sharp 90° corner keeps driving peak stress higher. Diagnose why and how to fix it.",
+  },
+  {
+    value: "Civil & Structural",
+    label: "Civil & Structural",
+    category: "Core Engineering",
+    subtitle: "RCC, IS 456, STAAD.Pro, geotech, BIM & CPM",
+    sampleJd:
+      "Civil / Structural Engineer skilled in ETABS, STAAD.Pro, AutoCAD, Revit BIM, RCC Design, IS 456 Codes, Geotechnical Engineering, Concrete Technology, Surveying, Transportation Engineering, and Primavera P6.",
+    topics: ["Under-Reinforced RCC", "Liquefaction", "Water-Cement Ratio", "Euler Buckling", "CPM Critical Path"],
+    samplePrompt:
+      "Why do IS 456 codes prefer under-reinforced beams over over-reinforced beams? Compare both failure mechanisms.",
+  },
+  {
+    value: "Product & Business Analyst",
+    label: "Product & Business Analyst",
+    category: "Product & Design",
+    subtitle: "KPIs, SQL cohorts, A/B testing, PRDs & RICE",
+    sampleJd:
+      "Product / Business Analyst with PRD Writing, Roadmapping, KPIs & Metrics, SQL, Excel, Power BI / Tableau, A/B Testing, Cohort Analysis, Funnel Optimization, Agile/Scrum, and Stakeholder Management.",
+    topics: ["North Star Metrics", "Metric-Drop Diagnosis", "SQL Cohorts", "RICE Scoring", "A/B Trade-offs"],
+    samplePrompt:
+      "Daily active orders dropped 18% yesterday. Walk through your structured hypothesis tree before proposing fixes.",
+  },
+  {
+    value: "UI/UX & Product Design",
+    label: "UI/UX & Product Design",
+    category: "Product & Design",
+    subtitle: "Figma, design systems, research & WCAG",
+    sampleJd:
+      "UI/UX Product Designer experienced in Figma, Design Systems, Wireframing, Prototyping, User Research, Usability Testing, Accessibility (WCAG 2.2), Information Architecture, and User Journey Mapping.",
+    topics: ["Problem Framing", "Onboarding IA", "Design Tokens", "WCAG 2.2 AA", "Usability Testing"],
+    samplePrompt:
+      "Users abandon a 5-step onboarding form at Step 3. Diagnose friction points and propose a progressive disclosure fix.",
   },
 ];
 
@@ -240,6 +363,7 @@ export interface CodeRunResponse {
 
 export interface PracticeQuestion {
   id: string;
+  category?: string;
   subject: string;
   track: string;
   difficulty: number;

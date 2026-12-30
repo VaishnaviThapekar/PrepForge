@@ -5,6 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Brain,
+  Building2,
+  Cloud,
+  Cog,
   Command,
   Cpu,
   FileCheck2,
@@ -13,8 +17,9 @@ import {
   LayoutGrid,
   Menu,
   Moon,
-  Server,
+  Palette,
   Sun,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { checkBackendHealth } from "@/lib/api";
@@ -28,13 +33,19 @@ const PRIMARY_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/resume-studio", label: "Resume Studio", icon: FileText },
   { href: "/resume-builder", label: "ATS Builder", icon: FileCheck2 },
-  { href: "/practice", label: "CS Practice", icon: BookOpen },
+  { href: "/practice", label: "Practice Hub", icon: BookOpen },
 ];
 
 const TRACK_SHORTCUTS = [
-  { label: "Off-Campus SDE-1", track: "Off-Campus SDE-1", icon: Layers },
+  { label: "SDE-1 & Backend", track: "Off-Campus SDE-1", icon: Layers },
   { label: "BARC / ISRO CS", track: "BARC/ISRO CS", icon: Cpu },
-  { label: "Backend Engineer", track: "Backend Engineer", icon: Server },
+  { label: "Data Science & ML", track: "Data Science & ML", icon: Brain },
+  { label: "Cloud & DevOps", track: "Cloud & DevOps", icon: Cloud },
+  { label: "Electronics (ECE)", track: "Electronics & Embedded (ECE)", icon: Cpu },
+  { label: "Mechanical", track: "Mechanical & Aerospace", icon: Cog },
+  { label: "Civil & Structural", track: "Civil & Structural", icon: Building2 },
+  { label: "Product & BA", track: "Product & Business Analyst", icon: TrendingUp },
+  { label: "UI/UX Design", track: "UI/UX & Product Design", icon: Palette },
 ];
 
 const PROVIDER_LABELS: Record<string, string> = {

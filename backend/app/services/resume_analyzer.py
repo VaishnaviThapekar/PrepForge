@@ -23,16 +23,41 @@ TRACK_GUIDANCE: dict[str, str] = {
         "and end-to-end ownership of shipped projects."
     ),
     "BARC/ISRO CS": (
-        "Emphasize deep computer science fundamentals: Operating Systems (scheduling, "
-        "synchronization, virtual memory), DBMS (normalization, indexing, ACID, SQL), "
-        "Computer Networks (TCP/IP, congestion control, routing), Computer Organization "
-        "& Architecture (pipelining, caching), Compilers, Discrete Math, and low-level "
-        "systems programming (C/C++, concurrency, memory efficiency)."
+        "Emphasize deep CS fundamentals: OS (scheduling, synchronization, virtual memory), "
+        "DBMS (normalization, indexing, ACID), CN (TCP/IP, congestion control), COA "
+        "(pipelining, caching), Compilers, and low-level C/C++ systems programming."
     ),
     "Backend Engineer": (
-        "Emphasize API architecture, PostgreSQL/SQL query optimization, indexing, async "
-        "task queues, caching (Redis), concurrency safety, observability, Docker/CI-CD, "
-        "security, fault tolerance, and p95/p99 latency improvements."
+        "Emphasize API architecture, PostgreSQL/SQL optimization, indexing, async queues, "
+        "caching (Redis), concurrency safety, observability, Docker/CI-CD, and p95/p99 latency."
+    ),
+    "Data Science & ML": (
+        "Emphasize statistical modeling, experimentation/A-B testing, feature engineering, "
+        "PyTorch/scikit-learn/XGBoost, evaluation metrics (PR-AUC, RMSE), and MLOps drift monitoring."
+    ),
+    "Cloud & DevOps": (
+        "Emphasize Linux internals, Docker/Kubernetes orchestration, Terraform IaC, CI/CD "
+        "automation, AWS/GCP/Azure, observability (Prometheus/Grafana/OTel), and SLOs."
+    ),
+    "Electronics & Embedded (ECE)": (
+        "Emphasize digital logic/VLSI (Verilog/VHDL, timing closure), Embedded C/RTOS, "
+        "protocols (SPI/I2C/UART/CAN), PCB design, DSP, MATLAB/Simulink, and hardware validation."
+    ),
+    "Mechanical & Aerospace": (
+        "Emphasize CAD/FEA/CFD (SolidWorks, ANSYS, CATIA), GD&T, thermodynamics, heat transfer, "
+        "strength of materials, manufacturing optimization, and quantified weight/cost/cycle gains."
+    ),
+    "Civil & Structural": (
+        "Emphasize structural analysis (STAAD.Pro/ETABS), RCC/IS codes, geotechnical testing, "
+        "Revit BIM, concrete technology, quantity estimation, safety compliance, and schedule CPM."
+    ),
+    "Product & Business Analyst": (
+        "Emphasize North Star & guardrail KPIs, SQL cohort/funnel analysis, A/B testing, "
+        "PRDs, RICE prioritization, stakeholder alignment, and measurable revenue/retention outcomes."
+    ),
+    "UI/UX & Product Design": (
+        "Emphasize user research, journey mapping, Figma design systems & tokens, WCAG accessibility, "
+        "usability testing metrics, and measurable conversion or task-completion improvements."
     ),
 }
 

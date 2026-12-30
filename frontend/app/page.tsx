@@ -7,62 +7,46 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Brain,
+  Building2,
   CheckCircle2,
+  Cloud,
   Code2,
+  Cog,
   Cpu,
   FileText,
   Layers,
   Loader2,
   Mic,
   Moon,
+  Palette,
   Server,
   Sparkles,
   Sun,
+  TrendingUp,
   XCircle,
   Zap,
 } from "lucide-react";
 import { analyzeSampleResume, startInterview } from "@/lib/api";
-import type { TargetTrack } from "@/lib/types";
+import type { TargetTrack, TrackCategory } from "@/lib/types";
+import { TARGET_TRACKS, TRACK_CATEGORIES } from "@/lib/types";
 import { useTheme } from "@/components/layout/theme-provider";
 import { InteractiveShowcase } from "@/components/landing/interactive-showcase";
 import { AnimatedCounter, Reveal } from "@/components/landing/reveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const TRACK_DETAILS: Record<
-  TargetTrack,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    tagline: string;
-    topics: string[];
-    samplePrompt: string;
-    evalFocus: string;
-  }
-> = {
-  "Off-Campus SDE-1": {
-    icon: Layers,
-    tagline: "Product-company interviews built around DSA, APIs, and project ownership.",
-    topics: ["Arrays & Hashing", "Graphs & DP", "SQL Indexing", "LRU Cache", "Rate Limiting"],
-    samplePrompt:
-      "Design an LRU Cache supporting get(key) and put(key, value) in O(1) time. Code it in Python, C++, or Java inside the sandbox.",
-    evalFocus: "Complexity rigor, edge-case awareness, clean modular code, and quantified impact.",
-  },
-  "BARC/ISRO CS": {
-    icon: Cpu,
-    tagline: "Scientific Officer CS prep grounded in core textbook fundamentals.",
-    topics: ["Virtual Memory & TLB", "BCNF / 3NF Proofs", "TCP Reno", "RISC Pipelining", "Banker's Algorithm"],
-    samplePrompt:
-      "With a 2-level page table, 100 ns memory, 10 ns TLB lookup, and 90% hit rate, derive the EMAT and explain thrashing.",
-    evalFocus: "Mathematical accuracy, OS/DBMS/CN/COA depth, and formal CS definitions.",
-  },
-  "Backend Engineer": {
-    icon: Server,
-    tagline: "Production backend systems, PostgreSQL internals, and tail-latency debugging.",
-    topics: ["PostgreSQL MVCC", "Covering Indexes", "Cache Stampedes", "Idempotency & DLQs", "p99 Tracing"],
-    samplePrompt:
-      "Your average API latency is 45 ms, yet p99 spiked to 2.4 s. Which metrics, traces, and DB locks do you inspect first?",
-    evalFocus: "Concurrency safety, failure modes, observability, and database internals.",
-  },
+const TRACK_ICON_MAP: Record<TargetTrack, React.ComponentType<{ className?: string }>> = {
+  "Off-Campus SDE-1": Layers,
+  "BARC/ISRO CS": Cpu,
+  "Backend Engineer": Server,
+  "Data Science & ML": Brain,
+  "Cloud & DevOps": Cloud,
+  "Electronics & Embedded (ECE)": Cpu,
+  "Mechanical & Aerospace": Cog,
+  "Civil & Structural": Building2,
+  "Product & Business Analyst": TrendingUp,
+  "UI/UX & Product Design": Palette,
 };
 
 const FEATURE_CARDS = [
@@ -103,17 +87,17 @@ const FEATURE_CARDS = [
 
 const MARQUEE_TOPICS = [
   "Virtual Memory & TLB",
-  "BCNF Normalization",
-  "TCP Reno Congestion Control",
-  "LRU Cache O(1)",
+  "PyTorch & MLOps",
+  "Kubernetes & Terraform",
+  "Verilog & RTOS (ECE)",
+  "SolidWorks & ANSYS FEA",
+  "STAAD.Pro & IS 456",
+  "A/B Testing & PRDs",
+  "Figma Design Systems",
   "PostgreSQL MVCC",
-  "B+ Tree Covering Indexes",
-  "5-Stage RISC Pipelining",
-  "Dijkstra & Bellman-Ford",
-  "Token Bucket Rate Limiter",
-  "Cache Stampede Prevention",
-  "Deadlocks & Banker's Algo",
-  "HTTP/3 & QUIC",
+  "LRU Cache O(1)",
+  "Carnot Thermodynamics",
+  "WCAG 2.2 Accessibility",
 ];
 
 const TEASER_QUIZ = {
@@ -129,6 +113,7 @@ const TEASER_QUIZ = {
 export default function LandingPage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const [trackCategory, setTrackCategory] = useState<TrackCategory>("All");
   const [selectedTrack, setSelectedTrack] = useState<TargetTrack>("Off-Campus SDE-1");
   const [launching, setLaunching] = useState(false);
   const [quizPick, setQuizPick] = useState<number | null>(null);
@@ -152,8 +137,9 @@ export default function LandingPage() {
     }
   };
 
-  const trackMeta = TRACK_DETAILS[selectedTrack];
-  const TrackIcon = trackMeta.icon;
+  const trackMeta =
+    TARGET_TRACKS.find((t) => t.value === selectedTrack) ?? TARGET_TRACKS[0];
+  const TrackIcon = TRACK_ICON_MAP[trackMeta.value] ?? Layers;
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-clip">
@@ -318,10 +304,10 @@ export default function LandingPage() {
           {/* Animated Count-Up Metrics */}
           <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4 text-center">
             {[
-              { target: 6, suffix: " turns", label: "Adaptive Interview" },
+              { target: 10, suffix: " tracks", label: "Eng, AI, Core & Design" },
               { target: 1536, suffix: "d", label: "Vector Embeddings" },
-              { target: 3, suffix: "", label: "Target CS Tracks" },
-              { target: 12, suffix: "+", label: "Practice Flashcards" },
+              { target: 9, suffix: " modes", label: "Code, SQL & Notes" },
+              { target: 30, suffix: "+", label: "Practice Questions" },
             ].map((stat) => (
               <div key={stat.label} className="space-y-1">
                 <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -434,36 +420,62 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* INTERACTIVE TRACK EXPLORER */}
-      <section id="tracks" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-8">
+      {/* INTERACTIVE TRACK EXPLORER (10 Tracks across 4 Domains) */}
+      <section id="tracks" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 space-y-6">
         <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
-              Specialized Tracks
+              10 Specialized Tracks · Beyond Just Software
             </p>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Calibrated for your exact target bar
+              Calibrated for every engineering &amp; product discipline
             </h2>
           </div>
 
           <div className="inline-flex flex-wrap rounded-lg border border-border bg-muted/50 p-1">
-            {(Object.keys(TRACK_DETAILS) as TargetTrack[]).map((t) => (
+            {TRACK_CATEGORIES.map((cat) => (
               <button
-                key={t}
+                key={cat}
                 type="button"
-                onClick={() => setSelectedTrack(t)}
+                onClick={() => {
+                  setTrackCategory(cat);
+                  const first = TARGET_TRACKS.find(
+                    (t) => cat === "All" || t.category === cat
+                  );
+                  if (first) setSelectedTrack(first.value);
+                }}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  selectedTrack === t
+                  "rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  trackCategory === cat
                     ? "bg-background text-foreground shadow-sm border border-border/80"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {t}
+                {cat}
               </button>
             ))}
           </div>
         </Reveal>
+
+        <div className="flex flex-wrap gap-1.5">
+          {TARGET_TRACKS.filter(
+            (t) => trackCategory === "All" || t.category === trackCategory
+          ).map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => setSelectedTrack(t.value)}
+              className={cn(
+                "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                selectedTrack === t.value
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
         <Reveal delayMs={80}>
           <div className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -473,8 +485,10 @@ export default function LandingPage() {
                   <TrackIcon className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold">{selectedTrack}</h3>
-                  <p className="text-xs text-muted-foreground">{trackMeta.tagline}</p>
+                  <h3 className="text-base font-semibold">{trackMeta.label}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {trackMeta.category} · {trackMeta.subtitle}
+                  </p>
                 </div>
               </div>
 
@@ -490,8 +504,8 @@ export default function LandingPage() {
               </div>
 
               <div className="border-t border-border pt-4 text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">Graded on: </span>
-                {trackMeta.evalFocus}
+                <span className="font-semibold text-foreground">Sample JD keywords: </span>
+                {trackMeta.sampleJd}
               </div>
             </div>
 
@@ -507,14 +521,14 @@ export default function LandingPage() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
-                  onClick={() => handleInstantLaunch(selectedTrack)}
+                  onClick={() => handleInstantLaunch(trackMeta.value)}
                   disabled={launching}
                   className="gap-1.5 text-xs"
                 >
                   <Zap className="h-3.5 w-3.5" />
                   Launch Track Demo
                 </Button>
-                <Link href={`/resume-studio?track=${encodeURIComponent(selectedTrack)}`}>
+                <Link href={`/resume-studio?track=${encodeURIComponent(trackMeta.value)}`}>
                   <Button variant="outline" size="sm" className="text-xs">
                     Tailor Resume
                   </Button>
