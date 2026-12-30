@@ -3,51 +3,198 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Crisp Vercel / Linear Light Palette — monochrome zinc + single accent */
-    --background: 0 0% 98.5%;
-    --foreground: 240 10% 4%;
+  /* =======================================================================
+     DEFAULT TEMPLATE: Aurora Emerald (fresh sage-white / deep slate-emerald)
+     ======================================================================= */
+  :root,
+  [data-palette="emerald"] {
+    --background: 150 20% 98%;
+    --foreground: 162 24% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
+    --card-foreground: 162 24% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
-    --primary: 235 58% 58%;
+    --popover-foreground: 162 24% 8%;
+    --primary: 160 84% 34%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 95.5%;
-    --secondary-foreground: 240 6% 12%;
-    --muted: 240 5% 95%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 240 5% 93.5%;
-    --accent-foreground: 240 6% 10%;
+    --secondary: 152 18% 93%;
+    --secondary-foreground: 162 22% 14%;
+    --muted: 152 16% 94%;
+    --muted-foreground: 160 8% 42%;
+    --accent: 154 22% 91%;
+    --accent-foreground: 162 24% 10%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 89%;
-    --input: 240 6% 86%;
-    --ring: 235 58% 58%;
+    --border: 154 14% 86%;
+    --input: 154 14% 84%;
+    --ring: 160 84% 36%;
     --radius: 0.625rem;
   }
 
-  .dark {
-    /* Crisp Linear Dark Palette — deep obsidian zinc + hairline borders */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 96%;
-    --card: 240 6% 6.8%;
-    --card-foreground: 0 0% 96%;
-    --popover: 240 6% 8%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 234 80% 68%;
-    --primary-foreground: 240 10% 4%;
-    --secondary: 240 5% 12%;
-    --secondary-foreground: 0 0% 94%;
-    --muted: 240 5% 11.5%;
-    --muted-foreground: 240 5% 58%;
-    --accent: 240 5% 14%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 63% 45%;
+  .dark,
+  .dark[data-palette="emerald"] {
+    --background: 162 22% 4.2%;
+    --foreground: 150 20% 95%;
+    --card: 162 18% 7.2%;
+    --card-foreground: 150 20% 95%;
+    --popover: 162 18% 8.5%;
+    --popover-foreground: 150 20% 95%;
+    --primary: 158 76% 48%;
+    --primary-foreground: 164 45% 6%;
+    --secondary: 162 14% 12.5%;
+    --secondary-foreground: 150 20% 93%;
+    --muted: 162 14% 12%;
+    --muted-foreground: 156 10% 58%;
+    --accent: 160 16% 14.5%;
+    --accent-foreground: 150 20% 96%;
+    --destructive: 0 63% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 15.5%;
-    --input: 240 4% 18%;
-    --ring: 234 80% 68%;
+    --border: 160 12% 16%;
+    --input: 160 12% 19%;
+    --ring: 158 76% 48%;
+  }
+
+  /* Template 2: Ocean Slate (midnight navy + electric cyan/sky) */
+  [data-palette="ocean"] {
+    --background: 210 35% 98%;
+    --foreground: 216 32% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 32% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 32% 9%;
+    --primary: 199 89% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 25% 93%;
+    --muted: 210 24% 94%;
+    --muted-foreground: 214 14% 44%;
+    --accent: 204 28% 91%;
+    --border: 212 20% 86%;
+    --input: 212 20% 84%;
+    --ring: 199 89% 44%;
+  }
+  .dark[data-palette="ocean"] {
+    --background: 218 32% 5%;
+    --foreground: 210 30% 96%;
+    --card: 218 28% 8.5%;
+    --card-foreground: 210 30% 96%;
+    --popover: 218 28% 9.5%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 195 92% 55%;
+    --primary-foreground: 218 45% 7%;
+    --secondary: 216 22% 14%;
+    --muted: 216 22% 13%;
+    --muted-foreground: 212 16% 60%;
+    --accent: 215 24% 16%;
+    --border: 216 20% 17.5%;
+    --input: 216 20% 21%;
+    --ring: 195 92% 55%;
+  }
+
+  /* Template 3: Sunset Amber (warm obsidian + bold amber/gold) */
+  [data-palette="sunset"] {
+    --background: 36 33% 98%;
+    --foreground: 24 24% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 24 24% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 24 24% 9%;
+    --primary: 28 92% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 34 24% 93%;
+    --muted: 34 22% 94%;
+    --muted-foreground: 28 10% 42%;
+    --accent: 34 28% 90%;
+    --border: 32 18% 86%;
+    --input: 32 18% 84%;
+    --ring: 28 92% 48%;
+  }
+  .dark[data-palette="sunset"] {
+    --background: 24 18% 4.5%;
+    --foreground: 38 24% 95%;
+    --card: 24 14% 7.8%;
+    --card-foreground: 38 24% 95%;
+    --popover: 24 14% 9%;
+    --popover-foreground: 38 24% 95%;
+    --primary: 34 94% 58%;
+    --primary-foreground: 24 40% 7%;
+    --secondary: 24 12% 13.5%;
+    --muted: 24 12% 12.5%;
+    --muted-foreground: 30 10% 58%;
+    --accent: 26 16% 15.5%;
+    --border: 24 12% 17%;
+    --input: 24 12% 20%;
+    --ring: 34 94% 58%;
+  }
+
+  /* Template 4: Royal Violet (plum-dark + violet/magenta) */
+  [data-palette="violet"] {
+    --background: 264 30% 98.2%;
+    --foreground: 262 28% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 262 28% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 262 28% 9%;
+    --primary: 266 78% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 264 20% 93%;
+    --muted: 264 18% 94%;
+    --muted-foreground: 262 12% 44%;
+    --accent: 264 24% 91%;
+    --border: 264 16% 87%;
+    --input: 264 16% 85%;
+    --ring: 266 78% 55%;
+  }
+  .dark[data-palette="violet"] {
+    --background: 262 26% 4.8%;
+    --foreground: 260 20% 96%;
+    --card: 262 22% 8%;
+    --card-foreground: 260 20% 96%;
+    --popover: 262 22% 9.2%;
+    --popover-foreground: 260 20% 96%;
+    --primary: 270 86% 68%;
+    --primary-foreground: 262 42% 7%;
+    --secondary: 262 18% 13.5%;
+    --muted: 262 18% 12.8%;
+    --muted-foreground: 262 12% 60%;
+    --accent: 262 20% 15.8%;
+    --border: 262 16% 17.5%;
+    --input: 262 16% 21%;
+    --ring: 270 86% 68%;
+  }
+
+  /* Template 5: Rose Graphite (crisp charcoal + modern rose coral) */
+  [data-palette="rose"] {
+    --background: 345 25% 98.2%;
+    --foreground: 340 16% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 340 16% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 340 16% 9%;
+    --primary: 344 82% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 340 14% 94%;
+    --muted: 340 12% 94.5%;
+    --muted-foreground: 340 8% 44%;
+    --accent: 342 18% 91%;
+    --border: 340 12% 87%;
+    --input: 340 12% 85%;
+    --ring: 344 82% 52%;
+  }
+  .dark[data-palette="rose"] {
+    --background: 340 14% 4.5%;
+    --foreground: 0 12% 96%;
+    --card: 340 12% 7.6%;
+    --card-foreground: 0 12% 96%;
+    --popover: 340 12% 8.8%;
+    --popover-foreground: 0 12% 96%;
+    --primary: 346 86% 64%;
+    --primary-foreground: 340 42% 7%;
+    --secondary: 340 10% 13%;
+    --muted: 340 10% 12.2%;
+    --muted-foreground: 340 8% 58%;
+    --accent: 340 12% 15.2%;
+    --border: 340 10% 17%;
+    --input: 340 10% 20%;
+    --ring: 346 86% 64%;
   }
 }
 
@@ -61,12 +208,8 @@
   }
 }
 
-/* Subtle architectural dot grid for hero/empty canvas surfaces */
 .bg-hairline-grid {
-  background-image: radial-gradient(
-    hsl(var(--border)) 1px,
-    transparent 1px
-  );
+  background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -74,7 +217,6 @@
   @apply inline-flex h-5 items-center justify-center rounded border border-border bg-muted/80 px-1.5 font-mono text-[10px] font-medium text-muted-foreground;
 }
 
-/* Smooth modern SaaS animations */
 @keyframes float-y {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
@@ -105,43 +247,21 @@
   50% { opacity: 0.78; transform: scale(1.06); }
 }
 
-.animate-float {
-  animation: float-y 5.5s ease-in-out infinite;
-}
-
-.animate-float-slow {
-  animation: float-y-slow 7.5s ease-in-out infinite;
-}
+.animate-float { animation: float-y 5.5s ease-in-out infinite; }
+.animate-float-slow { animation: float-y-slow 7.5s ease-in-out infinite; }
 
 .animate-marquee {
   display: flex;
   width: max-content;
   animation: marquee-scroll 30s linear infinite;
 }
+.animate-marquee:hover { animation-play-state: paused; }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.animate-fade-up {
-  animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-fade-up-delay-1 {
-  animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.animate-fade-up-delay-2 {
-  animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-
-.animate-fade-up-delay-3 {
-  animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
-}
-
-.animate-glow-breathe {
-  animation: glow-breathe 6s ease-in-out infinite;
-}
+.animate-fade-up { animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade-up-delay-1 { animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+.animate-fade-up-delay-2 { animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+.animate-fade-up-delay-3 { animation: fade-up-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+.animate-glow-breathe { animation: glow-breathe 6s ease-in-out infinite; }
 
 .animate-shimmer-text {
   background: linear-gradient(
@@ -167,36 +287,18 @@
   }
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.22);
   border-radius: 9999px;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.4);
-}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
 
 @media print {
-  @page {
-    size: A4;
-    margin: 10mm;
-  }
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
+  @page { size: A4; margin: 10mm; }
+  .no-print { display: none !important; }
+  body { background: #ffffff !important; color: #111827 !important; }
   .resume-print-sheet {
     box-shadow: none !important;
     border: none !important;

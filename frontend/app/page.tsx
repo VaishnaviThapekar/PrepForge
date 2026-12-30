@@ -30,7 +30,7 @@ import {
 import { analyzeSampleResume, startInterview } from "@/lib/api";
 import type { TargetTrack, TrackCategory } from "@/lib/types";
 import { TARGET_TRACKS, TRACK_CATEGORIES } from "@/lib/types";
-import { useTheme } from "@/components/layout/theme-provider";
+import { COLOR_PALETTES, useTheme } from "@/components/layout/theme-provider";
 import { InteractiveShowcase } from "@/components/landing/interactive-showcase";
 import { AnimatedCounter, Reveal } from "@/components/landing/reveal";
 import { Button } from "@/components/ui/button";
@@ -112,7 +112,7 @@ const TEASER_QUIZ = {
 
 export default function LandingPage() {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, palette, toggleTheme, setPalette } = useTheme();
   const [trackCategory, setTrackCategory] = useState<TrackCategory>("All");
   const [selectedTrack, setSelectedTrack] = useState<TargetTrack>("Off-Campus SDE-1");
   const [launching, setLaunching] = useState(false);
@@ -177,6 +177,22 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-1 rounded-full border border-border bg-card/70 px-2 py-1 lg:flex">
+              {COLOR_PALETTES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPalette(p.id)}
+                  title={p.label}
+                  aria-label={`Switch to ${p.label} theme`}
+                  className={cn(
+                    "h-2.5 w-2.5 rounded-full transition-transform hover:scale-125",
+                    palette === p.id ? "ring-1 ring-foreground ring-offset-1 ring-offset-background scale-110" : "opacity-65 hover:opacity-100"
+                  )}
+                  style={{ backgroundColor: p.swatch }}
+                />
+              ))}
+            </div>
             <button
               type="button"
               onClick={toggleTheme}

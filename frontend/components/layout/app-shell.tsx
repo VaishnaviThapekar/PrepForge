@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { checkBackendHealth } from "@/lib/api";
 import type { BackendHealth } from "@/lib/types";
-import { useTheme } from "./theme-provider";
+import { COLOR_PALETTES, useTheme } from "./theme-provider";
 import { CommandPalette } from "./command-palette";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, palette, toggleTheme, setPalette } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [health, setHealth] = useState<BackendHealth | null>(null);
@@ -214,8 +214,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {/* Engine Status & Account Footer */}
+      {/* Engine Status, Color Templates & Account Footer */}
       <div className="border-t border-border p-3 space-y-2">
+        <div className="flex items-center justify-between rounded-lg border border-border bg-background/70 px-2.5 py-2">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            Theme
+          </span>
+          <div className="flex items-center gap-1.5">
+            {COLOR_PALETTES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPalette(p.id)}
+                title={p.label}
+                aria-label={`Switch to ${p.label} theme`}
+                className={cn(
+                  "h-3.5 w-3.5 rounded-full transition-transform hover:scale-125",
+                  palette === p.id
+                    ? "ring-2 ring-offset-1 ring-offset-background ring-foreground scale-110"
+                    : "opacity-75 hover:opacity-100"
+                )}
+                style={{ backgroundColor: p.swatch }}
+              />
+            ))}
+          </div>
+        </div>
         <Link
           href="/auth"
           onClick={() => setMobileOpen(false)}

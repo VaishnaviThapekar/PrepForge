@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { analyzeSampleResume, startInterview } from "@/lib/api";
 import type { TargetTrack } from "@/lib/types";
-import { useTheme } from "./theme-provider";
+import { COLOR_PALETTES, useTheme } from "./theme-provider";
 import { cn } from "@/lib/utils";
 
 interface CommandItem {
@@ -47,7 +47,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setPalette } = useTheme();
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -244,7 +244,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       },
       {
         id: "toggle-theme",
-        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Theme`,
+        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`,
         group: "Preferences",
         icon: theme === "dark" ? Sun : Moon,
         action: () => {
@@ -252,6 +252,16 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           onClose();
         },
       },
+      ...COLOR_PALETTES.map((p) => ({
+        id: `palette-${p.id}`,
+        label: `Color Template — ${p.label}`,
+        group: "Preferences",
+        icon: Palette,
+        action: () => {
+          setPalette(p.id);
+          onClose();
+        },
+      })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [theme, router, onClose]
