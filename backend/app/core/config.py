@@ -56,6 +56,10 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
 
+    # Security / Auth (change JWT_SECRET in production!)
+    JWT_SECRET: str = "prepforge-dev-secret-change-in-production-2026"
+    JWT_EXPIRE_HOURS: int = 72
+
     # Platform constraints
     MAX_UPLOAD_SIZE_MB: int = 10
     MAX_INTERVIEW_TURNS: int = 6

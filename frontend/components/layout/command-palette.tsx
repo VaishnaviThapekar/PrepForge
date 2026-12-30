@@ -6,12 +6,14 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
+  Briefcase,
   Building2,
   Cloud,
   Cog,
   Cpu,
   FileCheck2,
   FileText,
+  FlaskConical,
   Layers,
   LayoutGrid,
   Loader2,
@@ -21,6 +23,7 @@ import {
   Server,
   Sun,
   TrendingUp,
+  User,
   Zap,
 } from "lucide-react";
 import { analyzeSampleResume, startInterview } from "@/lib/api";
@@ -125,6 +128,38 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         action: () => {
           onClose();
           router.push("/practice");
+        },
+      },
+      {
+        id: "nav-hub",
+        label: "Open Prep Lab (Packs, Aptitude, STAR & AI Quiz)",
+        group: "Navigation",
+        hint: "G L",
+        icon: FlaskConical,
+        action: () => {
+          onClose();
+          router.push("/hub");
+        },
+      },
+      {
+        id: "nav-tracker",
+        label: "Open Job Application Tracker (Kanban)",
+        group: "Navigation",
+        hint: "G T",
+        icon: Briefcase,
+        action: () => {
+          onClose();
+          router.push("/tracker");
+        },
+      },
+      {
+        id: "nav-auth",
+        label: "Account / Sign In",
+        group: "Navigation",
+        icon: User,
+        action: () => {
+          onClose();
+          router.push("/auth");
         },
       },
       {

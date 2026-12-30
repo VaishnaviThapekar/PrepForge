@@ -80,6 +80,12 @@ async def init_db() -> None:
         if settings.is_postgres:
             await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
+        # Lightweight additive migration for existing SQLite databases created before Auth
+        if settings.is_sqlite:
+            cols = (await conn.execute(text("PRAGMA table_info(users)"))).fetchall()
+            col_names = {row[1] for row in cols}
+            if cols and "password_hash" not in col_names:
+                await conn.execute(text("ALTER TABLE users ADD COLUMN password_hash VARCHAR(255)"))
     logger.info(
         "Database schema verified (backend=%s).", settings.database_backend_label
     )

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Brain,
+  Briefcase,
   Building2,
   Cloud,
   Cog,
@@ -13,6 +14,7 @@ import {
   Cpu,
   FileCheck2,
   FileText,
+  FlaskConical,
   Layers,
   LayoutGrid,
   Menu,
@@ -20,6 +22,7 @@ import {
   Palette,
   Sun,
   TrendingUp,
+  User,
   X,
 } from "lucide-react";
 import { checkBackendHealth } from "@/lib/api";
@@ -34,6 +37,8 @@ const PRIMARY_NAV = [
   { href: "/resume-studio", label: "Resume Studio", icon: FileText },
   { href: "/resume-builder", label: "ATS Builder", icon: FileCheck2 },
   { href: "/practice", label: "Practice Hub", icon: BookOpen },
+  { href: "/hub", label: "Prep Lab", icon: FlaskConical },
+  { href: "/tracker", label: "Job Tracker", icon: Briefcase },
 ];
 
 const TRACK_SHORTCUTS = [
@@ -209,8 +214,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {/* Engine Status Footer */}
-      <div className="border-t border-border p-3">
+      {/* Engine Status & Account Footer */}
+      <div className="border-t border-border p-3 space-y-2">
+        <Link
+          href="/auth"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2 rounded-lg border border-border bg-background/70 px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
+        >
+          <User className="h-3.5 w-3.5 text-primary" />
+          <span className="truncate">Account / Sign In</span>
+        </Link>
         <div className="rounded-lg border border-border bg-background/70 p-2.5 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="flex items-center gap-1.5 font-medium">

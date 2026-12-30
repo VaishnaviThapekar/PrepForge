@@ -1,16 +1,22 @@
 import type {
   AnalyticsSummary,
+  ApplicationStage,
+  AuthResponse,
   BackendHealth,
   CodeRunResponse,
+  CompanyPack,
   GapAnalysisResult,
   InterviewSessionDetail,
   InterviewSessionSummary,
   InterviewStartResponse,
+  JobApplication,
   PracticeQuestion,
   ResumeAnalysisSummary,
   ResumeBuilderPayload,
   ScorecardDetailResponse,
   SSEEventCallbacks,
+  StarEvalResponse,
+  UserProfile,
 } from "./types";
 
 const API_BASE_URL = (
@@ -333,6 +339,130 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
   });
   if (!response.ok) throw new Error(await parseErrorResponse(response));
   return (await response.json()) as AnalyticsSummary;
+}
+
+export async function listJobApplications(): Promise<JobApplication[]> {
+  const res = await fetch(`${API_BASE_URL}/api/tracker/applications`, { cache: "no-store" });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as JobApplication[];
+}
+
+export async function createJobApplication(payload: {
+  company: string;
+  role: string;
+  track: string;
+  stage?: ApplicationStage;
+  compensation?: string;
+  location?: string;
+  job_url?: string;
+  deadline?: string;
+  notes?: string;
+}): Promise<JobApplication> {
+  const res = await fetch(`${API_BASE_URL}/api/tracker/applications`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as JobApplication;
+}
+
+export async function updateJobApplication(
+  id: string,
+  payload: Partial<JobApplication>
+): Promise<JobApplication> {
+  const res = await fetch(`${API_BASE_URL}/api/tracker/applications/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as JobApplication;
+}
+
+export async function deleteJobApplication(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/tracker/applications/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+}
+
+export async function listCompanyPacks(): Promise<CompanyPack[]> {
+  const res = await fetch(`${API_BASE_URL}/api/practice-extras/packs`, { cache: "no-store" });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as CompanyPack[];
+}
+
+export async function listAptitudeQuestions(category?: string): Promise<PracticeQuestion[]> {
+  const qs = category && category !== "All" ? `?category=${encodeURIComponent(category)}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/practice-extras/aptitude${qs}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as PracticeQuestion[];
+}
+
+export async function generateCustomQuiz(payload: {
+  topic: string;
+  source_text: string;
+  count?: number;
+}): Promise<PracticeQuestion[]> {
+  const res = await fetch(`${API_BASE_URL}/api/practice-extras/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as PracticeQuestion[];
+}
+
+export async function evaluateStarAnswer(payload: {
+  prompt: string;
+  answer: string;
+  target_role?: string;
+}): Promise<StarEvalResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/star/evaluate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as StarEvalResponse;
+}
+
+export async function registerUser(payload: {
+  full_name: string;
+  email: string;
+  password: string;
+  target_track: string;
+}): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as AuthResponse;
+}
+
+export async function loginUser(payload: {
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as AuthResponse;
+}
+
+export async function fetchCurrentUser(token: string): Promise<UserProfile> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorResponse(res));
+  return (await res.json()) as UserProfile;
 }
 
 export async function checkBackendHealth(): Promise<BackendHealth | null> {

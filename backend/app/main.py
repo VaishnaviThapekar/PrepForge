@@ -10,7 +10,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.routes import analytics, code_runner, interview, practice, resume
+from app.api.routes import (
+    analytics,
+    auth,
+    code_runner,
+    interview,
+    practice,
+    practice_extras,
+    resume,
+    star_evaluator,
+    tracker,
+)
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal, init_db
 from app.schemas.api import HealthResponse
@@ -59,7 +69,11 @@ app.include_router(resume.router)
 app.include_router(interview.router)
 app.include_router(code_runner.router)
 app.include_router(practice.router)
+app.include_router(practice_extras.router)
 app.include_router(analytics.router)
+app.include_router(tracker.router)
+app.include_router(star_evaluator.router)
+app.include_router(auth.router)
 
 
 @app.get("/", tags=["Health"])

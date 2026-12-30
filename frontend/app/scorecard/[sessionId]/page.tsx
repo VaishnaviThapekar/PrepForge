@@ -9,7 +9,9 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Download,
   ExternalLink,
+  Link2,
   Loader2,
   Printer,
   Sparkles,
@@ -37,6 +39,56 @@ export default function ScorecardPage() {
   const [expandedTurns, setExpandedTurns] = useState<Set<number>>(new Set([1]));
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [reviewedTopics, setReviewedTopics] = useState<Set<string>>(new Set());
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyShareLink = async () => {
+    try {
+      const shareUrl = `${window.location.origin}/scorecard/${sessionId}?view=share`;
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
+
+  const handleDownloadMarkdown = () => {
+    if (!data) return;
+    const lines = [
+      `# PrepForge Interview Scorecard — ${data.job_title}`,
+      `- **Track:** ${data.target_track}`,
+      `- **Overall Score:** ${data.final_scorecard.overall_score}/100`,
+      `- **Turns Evaluated:** ${data.total_turns}`,
+      "",
+      "## Category Breakdown",
+      ...Object.entries(data.final_scorecard.category_scores).map(([k, v]) => `- ${k}: ${v}/100`),
+      "",
+      "## Strengths",
+      ...data.final_scorecard.strengths.map((s) => `- ${s}`),
+      "",
+      "## Focus Areas",
+      ...data.final_scorecard.weaknesses.map((w) => `- ${w}`),
+      "",
+      "## Study Topics",
+      ...data.final_scorecard.study_topics.map((t) => `- ${t}`),
+      "",
+      "## Question-by-Question Review",
+      ...data.reviews.flatMap((r) => [
+        `### Turn ${r.turn_number} (Level ${r.difficulty_level}) — ${r.topic || ""}`,
+        `**Q:** ${r.question}`,
+        `**Your Answer:** ${r.user_answer}`,
+        `**Model Answer:** ${r.model_answer}`,
+        "",
+      ]),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `prepforge-scorecard-${sessionId}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   useEffect(() => {
     if (!sessionId) return;
@@ -127,7 +179,25 @@ export default function ScorecardPage() {
           </p>
         </div>
 
-        <div className="no-print flex items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCopyShareLink}
+            className="h-9 gap-1.5 text-xs"
+          >
+            {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
+            {copiedLink ? "Link Copied" : "Share Link"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadMarkdown}
+            className="h-9 gap-1.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Report .md
+          </Button>
           <Button
             variant="outline"
             size="sm"

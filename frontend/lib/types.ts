@@ -413,6 +413,74 @@ export interface AnalyticsSummary {
   category_averages: Record<string, number>;
 }
 
+export type ApplicationStage =
+  | "Saved"
+  | "Applied"
+  | "OA"
+  | "Technical"
+  | "HR"
+  | "Offer";
+
+export const APPLICATION_STAGES: ApplicationStage[] = [
+  "Saved",
+  "Applied",
+  "OA",
+  "Technical",
+  "HR",
+  "Offer",
+];
+
+export interface JobApplication {
+  id: string;
+  company: string;
+  role: string;
+  track: string;
+  stage: ApplicationStage;
+  compensation?: string | null;
+  location?: string | null;
+  job_url?: string | null;
+  deadline?: string | null;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CompanyPack {
+  id: string;
+  name: string;
+  kind: string;
+  track: string;
+  rounds: string[];
+  focus_topics: string[];
+  duration_minutes: number;
+  difficulty_label: string;
+  tip: string;
+}
+
+export interface StarEvalResponse {
+  overall_score: number;
+  situation_score: number;
+  task_score: number;
+  action_score: number;
+  result_score: number;
+  strengths: string[];
+  gaps: string[];
+  improved_answer: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  target_track: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: UserProfile;
+}
+
 export interface BackendHealth {
   status: string;
   database_connected: boolean;

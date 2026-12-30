@@ -10,8 +10,10 @@ import {
   Award,
   Code2,
   Loader2,
+  Mic,
   PanelRightClose,
   PanelRightOpen,
+  PenTool,
   Square,
   TrendingDown,
   TrendingUp,
@@ -34,6 +36,7 @@ import {
 } from "@/components/interview/code-sandbox";
 import { VoiceInputButton } from "@/components/interview/voice-input-button";
 import { useSpeechSynthesis } from "@/components/interview/use-speech-synthesis";
+import { WhiteboardCanvas } from "@/components/interview/whiteboard-canvas";
 
 function renderFormattedText(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -79,6 +82,8 @@ export default function InterviewRoomPage() {
   const [answer, setAnswer] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showSandbox, setShowSandbox] = useState(false);
+  const [sidePanel, setSidePanel] = useState<"code" | "whiteboard">("code");
+  const [handsFree, setHandsFree] = useState(false);
   const [codeLanguage, setCodeLanguage] = useState<CodeLanguage>("python");
   const [codeSnippet, setCodeSnippet] = useState(CODE_TEMPLATES.python.starter);
   const [voiceActive, setVoiceActive] = useState(false);
@@ -320,12 +325,55 @@ export default function InterviewRoomPage() {
 
           <Button
             type="button"
-            variant={showSandbox ? "secondary" : "outline"}
+            variant={handsFree ? "secondary" : "outline"}
             size="sm"
-            onClick={() => setShowSandbox((prev) => !prev)}
+            onClick={() => {
+              const next = !handsFree;
+              setHandsFree(next);
+              if (next) setAutoSpeak(true);
+              else tts.stop();
+            }}
+            className={cn("h-8 gap-1.5 text-xs", handsFree && "border-emerald-500/40 text-emerald-600 dark:text-emerald-400")}
+            title="Hands-Free Voice-to-Voice mode (auto-speaks AI responses)"
+          >
+            <Mic className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{handsFree ? "Hands-Free On" : "Hands-Free"}</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant={showSandbox && sidePanel === "whiteboard" ? "secondary" : "outline"}
+            size="sm"
+            onClick={() => {
+              if (showSandbox && sidePanel === "whiteboard") {
+                setShowSandbox(false);
+              } else {
+                setSidePanel("whiteboard");
+                setShowSandbox(true);
+              }
+            }}
+            className="h-8 gap-1.5 text-xs"
+            title="Toggle sketching Whiteboard (circuits, diagrams, FBDs, wireframes)"
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Board</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant={showSandbox && sidePanel === "code" ? "secondary" : "outline"}
+            size="sm"
+            onClick={() => {
+              if (showSandbox && sidePanel === "code") {
+                setShowSandbox(false);
+              } else {
+                setSidePanel("code");
+                setShowSandbox(true);
+              }
+            }}
             className="h-8 gap-1.5 text-xs"
           >
-            {showSandbox ? (
+            {showSandbox && sidePanel === "code" ? (
               <PanelRightClose className="h-3.5 w-3.5" />
             ) : (
               <PanelRightOpen className="h-3.5 w-3.5" />
@@ -607,13 +655,17 @@ export default function InterviewRoomPage() {
 
         {showSandbox && (
           <div className="min-h-[340px] lg:min-h-0">
-            <CodeSandbox
-              language={codeLanguage}
-              code={codeSnippet}
-              onLanguageChange={setCodeLanguage}
-              onCodeChange={setCodeSnippet}
-              onClose={() => setShowSandbox(false)}
-            />
+            {sidePanel === "whiteboard" ? (
+              <WhiteboardCanvas onClose={() => setShowSandbox(false)} />
+            ) : (
+              <CodeSandbox
+                language={codeLanguage}
+                code={codeSnippet}
+                onLanguageChange={setCodeLanguage}
+                onCodeChange={setCodeSnippet}
+                onClose={() => setShowSandbox(false)}
+              />
+            )}
           </div>
         )}
       </div>

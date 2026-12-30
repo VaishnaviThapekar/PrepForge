@@ -78,6 +78,7 @@ class User(Base):
         String(255), unique=True, index=True, nullable=False
     )
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     target_track: Mapped[str] = mapped_column(
         String(100), default="Off-Campus SDE-1", nullable=False
     )
@@ -348,6 +349,46 @@ class CSKnowledgeChunk(Base):
         CheckConstraint(
             "difficulty >= 1 AND difficulty <= 5",
             name="ck_cs_knowledge_chunks_difficulty_range",
+        ),
+    )
+
+
+class JobApplication(Base):
+    """Kanban job application tracker entry linked optionally to analyses & sessions."""
+
+    __tablename__ = "job_applications"
+
+    id: Mapped[uuid.UUID] = mapped_column(GUID(), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        GUID(),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    company: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(255), nullable=False)
+    track: Mapped[str] = mapped_column(String(100), default="Off-Campus SDE-1", nullable=False)
+    stage: Mapped[str] = mapped_column(String(32), default="Saved", nullable=False, index=True)
+    compensation: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    location: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    job_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    deadline: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=_utcnow,
+        onupdate=_utcnow,
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "stage IN ('Saved', 'Applied', 'OA', 'Technical', 'HR', 'Offer')",
+            name="ck_job_applications_stage",
         ),
     )
 
