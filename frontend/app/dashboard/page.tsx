@@ -19,11 +19,13 @@ import {
 import {
   analyzeSampleResume,
   checkBackendHealth,
+  getAnalyticsSummary,
   listInterviewSessions,
   listResumeAnalyses,
   startInterview,
 } from "@/lib/api";
 import type {
+  AnalyticsSummary,
   BackendHealth,
   InterviewSessionSummary,
   ResumeAnalysisSummary,
@@ -31,6 +33,7 @@ import type {
 } from "@/lib/types";
 import { TARGET_TRACKS } from "@/lib/types";
 import { formatRelativeDate } from "@/lib/utils";
+import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +50,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [analyses, setAnalyses] = useState<ResumeAnalysisSummary[]>([]);
   const [sessions, setSessions] = useState<InterviewSessionSummary[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [health, setHealth] = useState<BackendHealth | null>(null);
   const [loading, setLoading] = useState(true);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -57,15 +61,17 @@ export default function DashboardPage() {
     let active = true;
     async function load() {
       try {
-        const [healthRes, analysesRes, sessionsRes] = await Promise.all([
+        const [healthRes, analysesRes, sessionsRes, analyticsRes] = await Promise.all([
           checkBackendHealth(),
           listResumeAnalyses(8).catch(() => []),
           listInterviewSessions(8).catch(() => []),
+          getAnalyticsSummary().catch(() => null),
         ]);
         if (!active) return;
         setHealth(healthRes);
         setAnalyses(analysesRes);
         setSessions(sessionsRes);
+        setAnalytics(analyticsRes);
       } finally {
         if (active) setLoading(false);
       }
@@ -258,6 +264,9 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Progress Analytics, Score Trend & 12-Week Streak Heatmap */}
+      <AnalyticsPanel analytics={analytics} />
 
       {/* Bento Row: Target Tracks */}
       <section className="space-y-3">

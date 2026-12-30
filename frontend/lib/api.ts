@@ -1,4 +1,5 @@
 import type {
+  AnalyticsSummary,
   BackendHealth,
   CodeRunResponse,
   GapAnalysisResult,
@@ -311,6 +312,14 @@ export async function getPracticeQuestions(params?: {
   });
   if (!response.ok) throw new Error(await parseErrorResponse(response));
   return (await response.json()) as PracticeQuestion[];
+}
+
+export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
+  const response = await fetch(`${API_BASE_URL}/api/analytics/summary`, {
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(await parseErrorResponse(response));
+  return (await response.json()) as AnalyticsSummary;
 }
 
 export async function checkBackendHealth(): Promise<BackendHealth | null> {

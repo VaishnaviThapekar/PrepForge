@@ -250,6 +250,45 @@ export interface PracticeQuestion {
   explanation: string;
 }
 
+export interface DailyActivityPoint {
+  date: string;
+  count: number;
+  analyses: number;
+  interviews: number;
+}
+
+export interface ScoreTrendPoint {
+  date: string;
+  label: string;
+  kind: "interview" | "resume";
+  score: number;
+  track: string;
+}
+
+export interface TrackBreakdownItem {
+  track: string;
+  analyses: number;
+  interviews: number;
+  avg_match_score?: number | null;
+  avg_interview_score?: number | null;
+}
+
+export interface AnalyticsSummary {
+  total_analyses: number;
+  total_sessions: number;
+  completed_sessions: number;
+  avg_match_score?: number | null;
+  avg_interview_score?: number | null;
+  best_interview_score?: number | null;
+  current_streak_days: number;
+  longest_streak_days: number;
+  active_days_last_30: number;
+  daily_activity: DailyActivityPoint[];
+  score_trend: ScoreTrendPoint[];
+  track_breakdown: TrackBreakdownItem[];
+  category_averages: Record<string, number>;
+}
+
 export interface BackendHealth {
   status: string;
   database_connected: boolean;
