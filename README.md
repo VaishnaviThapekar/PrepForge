@@ -1,5 +1,6 @@
 # PrepForge — AI-Powered Technical Interview & Resume Tailoring Platform
 
+[![CI](https://github.com/VaishnaviThapekar/PrepForge/actions/workflows/ci.yml/badge.svg)](https://github.com/VaishnaviThapekar/PrepForge/actions/workflows/ci.yml)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![PostgreSQL + pgvector](https://img.shields.io/badge/pgvector-1536d-336791?logo=postgresql)](https://github.com/pgvector/pgvector)
