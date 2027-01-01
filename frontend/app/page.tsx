@@ -33,6 +33,7 @@ import { TARGET_TRACKS, TRACK_CATEGORIES } from "@/lib/types";
 import { COLOR_PALETTES, useTheme } from "@/components/layout/theme-provider";
 import { InteractiveShowcase } from "@/components/landing/interactive-showcase";
 import { AnimatedCounter, Reveal } from "@/components/landing/reveal";
+import { TiltCard } from "@/components/ui/motion-effects";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -216,12 +217,21 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* HERO SECTION WITH BESPOKE 3D VISUAL & FLOAT ANIMATIONS */}
+      {/* HERO SECTION WITH BESPOKE 3D VISUAL, AURORA DRIFT & FLOAT ANIMATIONS */}
       <section className="relative overflow-hidden border-b border-border">
-        {/* Ambient breathing radial glow */}
+        {/* Drifting dual aurora orbs */}
         <div
           aria-hidden="true"
-          className="animate-glow-breathe pointer-events-none absolute -top-24 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.22),transparent_70%)] blur-2xl"
+          className="animate-aurora-a pointer-events-none absolute -top-32 left-1/4 h-[520px] w-[720px] rounded-full bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.26),transparent_70%)] blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-aurora-b pointer-events-none absolute top-10 right-[-8%] h-[420px] w-[580px] rounded-full bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.18),transparent_70%)] blur-3xl"
+        />
+        {/* Rotating subtle orbital ring */}
+        <div
+          aria-hidden="true"
+          className="animate-orbit-slow pointer-events-none absolute left-1/2 top-[340px] h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-primary/15"
         />
         <div
           aria-hidden="true"
@@ -255,7 +265,7 @@ export default function LandingPage() {
                 size="lg"
                 onClick={() => handleInstantLaunch("Off-Campus SDE-1")}
                 disabled={launching}
-                className="h-10 gap-2 px-5 text-sm shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5"
+                className="btn-sheen h-10 gap-2 px-5 text-sm shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 {launching ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -281,19 +291,21 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Centerpiece Generated Hero Illustration + Floating Live Badges */}
+          {/* Centerpiece Generated Hero Illustration + 3D Tilt + Glowing Border */}
           <div className="animate-fade-up-delay-3 relative mx-auto mt-12 max-w-4xl">
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090b] shadow-2xl shadow-primary/10">
-              <img
-                src="/images/hero-interview-visual.jpg"
-                alt="PrepForge AI technical interview studio with glowing voice sphere and floating UI panels"
-                className="w-full h-auto object-cover aspect-[16/9]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090b] via-[#09090b]/40 to-transparent"
-              />
-            </div>
+            <TiltCard maxTilt={3.5} className="rounded-2xl">
+              <div className="animate-border-glow relative overflow-hidden rounded-2xl border border-primary/25 bg-[#09090b]">
+                <img
+                  src="/images/hero-interview-visual.jpg"
+                  alt="PrepForge AI technical interview studio with glowing voice sphere and floating UI panels"
+                  className="w-full h-auto object-cover aspect-[16/9]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090b] via-[#09090b]/40 to-transparent"
+                />
+              </div>
+            </TiltCard>
 
             {/* Floating Glass Callout Chips */}
             <div className="animate-float hidden sm:flex absolute -left-4 top-10 items-center gap-2 rounded-xl border border-border bg-card/90 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
@@ -376,38 +388,40 @@ export default function LandingPage() {
           {FEATURE_CARDS.map((card, idx) => {
             const Icon = card.icon;
             return (
-              <Reveal key={card.num} delayMs={idx * 110}>
-                <Link
-                  href={card.href}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#09090b] border-b border-border">
-                    <img
-                      src={card.image}
-                      alt={card.alt}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur-sm">
-                      {card.num} · {card.subtitle}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-primary" />
-                        <h3 className="text-base font-semibold">{card.title}</h3>
-                      </div>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {card.desc}
-                      </p>
+              <Reveal key={card.num} delayMs={idx * 120}>
+                <TiltCard maxTilt={5} className="h-full rounded-2xl">
+                  <Link
+                    href={card.href}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:border-primary/45 hover:shadow-xl hover:shadow-primary/10"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#09090b] border-b border-border">
+                      <img
+                        src={card.image}
+                        alt={card.alt}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[10px] text-white/90 backdrop-blur-sm">
+                        {card.num} · {card.subtitle}
+                      </span>
                     </div>
-                    <span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-primary">
-                      {card.cta}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </Link>
+
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Icon className="h-4 w-4 text-primary" />
+                          <h3 className="text-base font-semibold">{card.title}</h3>
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {card.desc}
+                        </p>
+                      </div>
+                      <span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                        {card.cta}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </TiltCard>
               </Reveal>
             );
           })}

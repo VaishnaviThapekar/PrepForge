@@ -247,8 +247,66 @@
   50% { opacity: 0.78; transform: scale(1.06); }
 }
 
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate(0px, 0px) scale(1); opacity: 0.42; }
+  33% { transform: translate(60px, -28px) scale(1.12); opacity: 0.6; }
+  66% { transform: translate(-40px, 24px) scale(0.95); opacity: 0.36; }
+}
+
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate(0px, 0px) scale(1.05); opacity: 0.34; }
+  50% { transform: translate(-55px, -35px) scale(0.92); opacity: 0.55; }
+}
+
+@keyframes orbit-slow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes page-enter {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cta-sheen {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes border-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.16), 0 18px 48px -18px hsl(var(--primary) / 0.25); }
+  50% { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.42), 0 22px 60px -16px hsl(var(--primary) / 0.42); }
+}
+
 .animate-float { animation: float-y 5.5s ease-in-out infinite; }
 .animate-float-slow { animation: float-y-slow 7.5s ease-in-out infinite; }
+.animate-aurora-a { animation: aurora-drift-a 14s ease-in-out infinite; }
+.animate-aurora-b { animation: aurora-drift-b 18s ease-in-out infinite; }
+.animate-orbit-slow { animation: orbit-slow 28s linear infinite; }
+.animate-page-enter { animation: page-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-border-glow { animation: border-glow-pulse 5.5s ease-in-out infinite; }
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: cta-sheen 0.85s ease forwards;
+}
 
 .animate-marquee {
   display: flex;
@@ -280,6 +338,11 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-slow,
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-orbit-slow,
+  .animate-page-enter,
+  .animate-border-glow,
   .animate-marquee,
   .animate-glow-breathe,
   .animate-shimmer-text {

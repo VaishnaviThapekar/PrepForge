@@ -29,6 +29,7 @@ import { checkBackendHealth } from "@/lib/api";
 import type { BackendHealth } from "@/lib/types";
 import { COLOR_PALETTES, useTheme } from "./theme-provider";
 import { CommandPalette } from "./command-palette";
+import { CursorSpotlight, ScrollProgressBar } from "@/components/ui/motion-effects";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +95,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isLanding) {
     return (
       <div className="min-h-screen bg-background text-foreground">
+        <ScrollProgressBar />
+        <CursorSpotlight />
         {children}
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       </div>
@@ -332,9 +335,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Button>
         </header>
 
-        <main className="flex-1 min-w-0">{children}</main>
+        <main key={pathname} className="flex-1 min-w-0 animate-page-enter">
+          {children}
+        </main>
       </div>
 
+      <ScrollProgressBar />
+      <CursorSpotlight />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
