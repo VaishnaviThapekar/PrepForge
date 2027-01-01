@@ -180,6 +180,7 @@ export default function InterviewRoomPage() {
     let latestDiff = difficulty;
     let latestTurn = submittedTurn;
     let latestTopic: string | undefined;
+    let streamCompleted = false;
 
     abortRef.current = new AbortController();
 
@@ -215,6 +216,7 @@ export default function InterviewRoomPage() {
             setStreamingDraft(assembledAssistantText);
           },
           onScorecard: () => {
+            streamCompleted = true;
             setStatus("completed");
           },
           onDone: (evt) => {
@@ -243,6 +245,7 @@ export default function InterviewRoomPage() {
             setCurrentTurn(evt.current_turn);
 
             if (evt.status === "completed") {
+              streamCompleted = true;
               setStatus("completed");
               setInterviewerStatus("completed");
             } else {
@@ -268,7 +271,7 @@ export default function InterviewRoomPage() {
         );
       }
       setStreamingDraft("");
-      setInterviewerStatus(status === "completed" ? "completed" : "listening");
+      setInterviewerStatus(streamCompleted ? "completed" : "listening");
     } finally {
       setSubmitting(false);
     }
