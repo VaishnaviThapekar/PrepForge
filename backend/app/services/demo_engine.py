@@ -20,6 +20,7 @@ from app.schemas.ai_outputs import (
     GapAnalysisResult,
     ParsedResume,
     TurnEvaluation,
+    TurnRubricBreakdown,
 )
 from app.services.embedding_service import cosine_similarity, generate_local_embedding
 
@@ -1217,6 +1218,7 @@ def analyze_resume_demo(
         missing_keywords=missing[:10],
         rewritten_bullets=rewritten,
         cosine_similarity=round(raw_sim, 4),
+        embedding_source="local-hash-1536d",
         target_track=target_track,
         parsed_resume=parsed,
     )
@@ -1287,6 +1289,18 @@ def evaluate_turn_demo(
         depth = "Brief or surface-level response; revisit the core mechanism before scaling up."
         adjustment = -1
 
+    def _clamp10(val: float) -> int:
+        return max(1, min(10, int(round(val))))
+
+    has_complexity = any(t in combined for t in ("o(", "complexity", "time", "space", "ns", "efficiency"))
+    rubric = TurnRubricBreakdown(
+        technical_accuracy=_clamp10(score + (0.5 if coverage >= 0.5 else -0.5)),
+        explanation_quality=_clamp10(score + (0.6 if word_count >= 25 else -0.8)),
+        complexity_analysis=_clamp10(score + (0.8 if has_complexity else -1.4)),
+        communication=_clamp10(score + (0.7 if word_count >= 20 else -0.7)),
+        problem_solving=_clamp10(score + (0.6 if code_bonus > 0 else 0.0)),
+    )
+
     next_idx = min(len(bank) - 1, idx + 1)
     return TurnEvaluation(
         score=score,
@@ -1295,6 +1309,7 @@ def evaluate_turn_demo(
         difficulty_adjustment=adjustment,
         next_topic_hint=str(bank[next_idx]["topic"]),
         model_answer=str(item["model_answer"]),
+        rubric=rubric,
     )
 
 

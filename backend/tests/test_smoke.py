@@ -236,6 +236,87 @@ class FastAPIRouteSmokeTests(unittest.TestCase):
         self.assertEqual(pdf.status_code, 200)
         self.assertTrue(pdf.content.startswith(b"%PDF-1.4"))
 
+    def test_security_hardening_and_headers(self) -> None:
+        from app.api.routes.code_runner import _minimal_env
+        from app.core.security import SlidingWindowRateLimiter
+        from fastapi import HTTPException
+
+        # 1. Server secrets are never passed to code runner subprocesses
+        env = _minimal_env()
+        self.assertNotIn("OPENAI_API_KEY", env)
+        self.assertNotIn("JWT_SECRET", env)
+        self.assertNotIn("DATABASE_URL", env)
+
+        # 2. High-risk Python/JS APIs are blocked in local mode
+        blocked_py = self.client.post(
+            "/api/code/run", json={"language": "python", "code": "import os\nprint(os.environ)"}
+        )
+        self.assertEqual(blocked_py.json()["runner"], "blocked")
+        blocked_js = self.client.post(
+            "/api/code/run", json={"language": "javascript", "code": "console.log(process.env)"}
+        )
+        self.assertEqual(blocked_js.json()["runner"], "blocked")
+
+        # 3. Security headers + X-Request-ID present
+        health = self.client.get("/")
+        self.assertEqual(health.headers.get("x-content-type-options"), "nosniff")
+        self.assertEqual(health.headers.get("x-frame-options"), "DENY")
+        self.assertTrue(health.headers.get("x-request-id"))
+
+        # 4. JWT 'alg: none' forgery rejected
+        import base64, json
+        fake_h = base64.urlsafe_b64encode(json.dumps({"alg": "none"}).encode()).rstrip(b"=").decode()
+        fake_p = base64.urlsafe_b64encode(json.dumps({"sub": "x", "exp": 9999999999}).encode()).rstrip(b"=").decode()
+        with self.assertRaises(ValueError):
+            decode_access_token(f"{fake_h}.{fake_p}.sig")
+
+        # 5. Rate limiter enforces 429
+        limiter = SlidingWindowRateLimiter(max_requests=2, window_seconds=60)
+        limiter.check("ip-1")
+        limiter.check("ip-1")
+        with self.assertRaises(HTTPException) as ctx:
+            limiter.check("ip-1")
+        self.assertEqual(ctx.exception.status_code, 429)
+
+    def test_coding_assessments_and_adaptive_roadmap(self) -> None:
+        from app.api.routes.analytics import build_adaptive_roadmap
+
+        challenges = self.client.get("/api/assessments/challenges")
+        self.assertEqual(challenges.status_code, 200)
+        self.assertGreaterEqual(len(challenges.json()), 3)
+
+        sub = self.client.post(
+            "/api/assessments/challenges/two-sum/submit",
+            json={
+                "code": (
+                    "def two_sum(nums, target):\n"
+                    "    seen = {}\n"
+                    "    for i, n in enumerate(nums):\n"
+                    "        if target - n in seen:\n"
+                    "            return [seen[target - n], i]\n"
+                    "        seen[n] = i\n"
+                    "    return []\n"
+                )
+            },
+        )
+        self.assertEqual(sub.status_code, 200)
+        data = sub.json()
+        self.assertTrue(data["all_passed"], data)
+        self.assertEqual(data["passed"], data["total"])
+
+        roadmap = build_adaptive_roadmap({"DSA": 55, "System Design": 72}, ["Graphs", "Caching"], "Off-Campus SDE-1")
+        self.assertEqual(len(roadmap), 7)
+        self.assertEqual(roadmap[0].focus_area, "DSA")
+        self.assertEqual(roadmap[0].priority, "High")
+
+    def test_rubric_and_embedding_transparency(self) -> None:
+        ev = evaluate_turn_demo("Off-Campus SDE-1", 1, "Use hash map and heap with O(n log k) complexity", None, 3)
+        self.assertIsNotNone(ev.rubric)
+        self.assertGreaterEqual(ev.rubric.complexity_analysis, 1)
+        _, _, _, res = analyze_resume_demo("Skills: Python, SQL", "Need Python, Redis", "Off-Campus SDE-1")
+        self.assertEqual(res.embedding_source, "local-hash-1536d")
+        self.assertIn("NOT guarantee ATS", res.ats_disclaimer)
+
 
 if __name__ == "__main__":
     unittest.main()

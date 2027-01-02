@@ -7,13 +7,14 @@ import re
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
+from app.core.security import get_client_ip, upload_rate_limiter
 from app.db.models import JobTarget, Resume, ResumeAnalysis
 from app.db.session import get_db
 from app.schemas.ai_outputs import BulletRewrite, GapAnalysisResult, ParsedResume
@@ -63,6 +64,7 @@ def _to_analysis_summary(analysis: ResumeAnalysis) -> ResumeAnalysisSummary:
     summary="Analyze uploaded PDF resume against a job description and target track",
 )
 async def analyze_resume(
+    request: Request,
     file: UploadFile = File(..., description="Resume PDF file"),
     job_description: str = Form(..., min_length=20, description="Target Job Description text"),
     target_track: str = Form(
@@ -81,6 +83,7 @@ async def analyze_resume(
     5. Persist Resume, JobTarget, and ResumeAnalysis to PostgreSQL + pgvector.
     6. Return GapAnalysisResult (including IDs to launch a Mock Interview).
     """
+    upload_rate_limiter.check(f"resume:{get_client_ip(request)}")
     filename = file.filename or "resume.pdf"
     if not filename.lower().endswith(".pdf") and file.content_type not in (
         "application/pdf",

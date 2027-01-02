@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import logging
+import time
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.routes import (
     analytics,
+    assessments,
     auth,
     code_runner,
     interview,
@@ -34,7 +37,14 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Verify pgvector extension and create tables on startup."""
+    """Verify pgvector extension, security settings, and create tables on startup."""
+    if (
+        settings.APP_ENV.lower() == "production"
+        and settings.JWT_SECRET.startswith("prepforge-dev-secret")
+    ):
+        logger.critical(
+            "SECURITY WARNING: JWT_SECRET is still using the default dev placeholder in production!"
+        )
     try:
         await init_db()
     except Exception as exc:
@@ -62,8 +72,24 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Type", "Cache-Control"],
+    expose_headers=["Content-Type", "Cache-Control", "X-Request-ID"],
 )
+
+
+@app.middleware("http")
+async def security_headers_and_timing(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+    started = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.1f}"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), geolocation=()"
+    return response
 
 app.include_router(resume.router)
 app.include_router(interview.router)
@@ -71,6 +97,7 @@ app.include_router(code_runner.router)
 app.include_router(practice.router)
 app.include_router(practice_extras.router)
 app.include_router(analytics.router)
+app.include_router(assessments.router)
 app.include_router(tracker.router)
 app.include_router(star_evaluator.router)
 app.include_router(auth.router)

@@ -1,6 +1,10 @@
-"""Lightweight user auth routes (register, login, me) using stdlib scrypt + HS256 JWT.
+"""Hardened user authentication routes using stdlib scrypt + HS256 JWT.
 
-Zero external crypto C-dependencies needed on Windows Python 3.13.
+Includes:
+- Strict header alg=='HS256' verification (blocks 'alg: none' & confusion attacks)
+- Expiration validation
+- Per-IP sliding-window rate limiting on /register & /login
+- Optional current-user dependency for multi-user row ownership while preserving Guest mode
 """
 
 from __future__ import annotations
@@ -14,12 +18,13 @@ import time
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.security import auth_rate_limiter, get_client_ip
 from app.db.models import User
 from app.db.session import get_db
 
@@ -86,6 +91,12 @@ def decode_access_token(token: str) -> dict[str, object]:
     if len(parts) != 3:
         raise ValueError("Malformed token")
     header_b64, payload_b64, sig_b64 = parts
+
+    # Explicitly validate header algorithm to prevent 'alg: none' attacks
+    header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+    if header.get("alg") != "HS256":
+        raise ValueError("Unsupported token algorithm")
+
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
     expected_sig = _b64url_encode(
         hmac.new(
@@ -100,10 +111,27 @@ def decode_access_token(token: str) -> dict[str, object]:
     return payload
 
 
+async def get_optional_user_id(
+    authorization: Optional[str] = Header(default=None),
+) -> Optional[uuid.UUID]:
+    """Extract authenticated user UUID when Bearer token is provided; None in Guest mode."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    raw_token = authorization.split(" ", 1)[1].strip()
+    try:
+        claims = decode_access_token(raw_token)
+        return uuid.UUID(str(claims["sub"]))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Invalid authorization token: {exc}",
+        ) from exc
+
+
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=120)
     email: str = Field(..., min_length=5, max_length=255)
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
     target_track: str = "Off-Campus SDE-1"
 
 
@@ -126,7 +154,12 @@ class AuthResponse(BaseModel):
 
 
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db)) -> AuthResponse:
+async def register(
+    payload: RegisterRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> AuthResponse:
+    auth_rate_limiter.check(f"register:{get_client_ip(request)}")
     email = payload.email.strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
         raise HTTPException(status_code=400, detail="Enter a valid email address.")
@@ -160,7 +193,12 @@ async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db))
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> AuthResponse:
+async def login(
+    payload: LoginRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> AuthResponse:
+    auth_rate_limiter.check(f"login:{get_client_ip(request)}")
     email = payload.email.strip().lower()
     user = (
         await db.execute(select(User).where(User.email == email))

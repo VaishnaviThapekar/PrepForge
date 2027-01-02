@@ -43,10 +43,30 @@ class GapAnalysisResult(BaseModel):
     resume_id: Optional[UUID] = None
     job_target_id: Optional[UUID] = None
     cosine_similarity: Optional[float] = Field(default=None, ge=-1.0, le=1.0)
+    embedding_source: Optional[str] = Field(
+        default=None,
+        description="Origin of embeddings: openai, gemini, or local-hash-1536d (lexical fallback).",
+    )
+    ats_disclaimer: str = Field(
+        default=(
+            "Match score blends vector similarity with keyword coverage; high cosine "
+            "similarity does NOT guarantee ATS parsing compatibility on complex multi-column layouts."
+        )
+    )
     target_track: Optional[str] = None
     parsed_resume: Optional[ParsedResume] = None
     accepted_bullet_indices: list[int] = Field(default_factory=list)
     created_at: Optional[datetime] = None
+
+
+class TurnRubricBreakdown(BaseModel):
+    """Multi-axis rubric grading each core interview dimension independently (1-10)."""
+
+    technical_accuracy: int = Field(default=6, ge=1, le=10)
+    explanation_quality: int = Field(default=6, ge=1, le=10)
+    complexity_analysis: int = Field(default=6, ge=1, le=10)
+    communication: int = Field(default=6, ge=1, le=10)
+    problem_solving: int = Field(default=6, ge=1, le=10)
 
 
 class TurnEvaluation(BaseModel):
@@ -66,6 +86,7 @@ class TurnEvaluation(BaseModel):
         default="",
         description="Concise ideal reference answer stored for post-interview review.",
     )
+    rubric: Optional[TurnRubricBreakdown] = None
 
     @field_validator("difficulty_adjustment")
     @classmethod

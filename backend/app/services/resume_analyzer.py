@@ -199,11 +199,19 @@ async def analyze_resume_against_jd(
         missing_keyword_count=len(enhancement.missing_keywords),
     )
 
+    provider = get_active_provider()
     result = GapAnalysisResult(
         match_score=match_score,
         missing_keywords=enhancement.missing_keywords,
         rewritten_bullets=enhancement.rewritten_bullets,
         cosine_similarity=round(sim_score, 4),
+        embedding_source=(
+            settings.OPENAI_EMBEDDING_MODEL
+            if provider == "openai"
+            else settings.GEMINI_EMBEDDING_MODEL
+            if provider == "gemini"
+            else "local-hash-1536d"
+        ),
         target_track=target_track,
         parsed_resume=parsed_resume,
     )

@@ -11,10 +11,27 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import InterviewSession, ResumeAnalysis
+from app.db.models import InterviewSession, JobApplication, JobTarget, ResumeAnalysis
 from app.db.session import get_db
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
+
+
+class RoadmapDay(BaseModel):
+    day: int
+    focus_area: str
+    task: str
+    duration_minutes: int
+    priority: Literal["High", "Medium", "Reinforce"]
+
+
+class PlacementMetrics(BaseModel):
+    total_applications: int = 0
+    stage_counts: dict[str, int] = Field(default_factory=dict)
+    oa_conversion_pct: float = 0.0
+    interview_conversion_pct: float = 0.0
+    offer_rate_pct: float = 0.0
+    upcoming_deadlines: list[dict[str, str]] = Field(default_factory=list)
 
 
 class DailyActivityPoint(BaseModel):
@@ -54,6 +71,7 @@ class AnalyticsSummaryResponse(BaseModel):
     score_trend: list[ScoreTrendPoint] = Field(default_factory=list)
     track_breakdown: list[TrackBreakdownItem] = Field(default_factory=list)
     category_averages: dict[str, int] = Field(default_factory=dict)
+    placement: PlacementMetrics = Field(default_factory=PlacementMetrics)
 
 
 def _to_date(dt: Optional[datetime]) -> Optional[date]:
@@ -244,6 +262,41 @@ async def get_analytics_summary(
         if vals
     }
 
+    # Placement intelligence conversion rates from JobApplication Kanban
+    apps = list((await db.execute(select(JobApplication))).scalars().all())
+    stage_counts: dict[str, int] = {
+        s: 0 for s in ("Saved", "Applied", "OA", "Technical", "HR", "Offer")
+    }
+    upcoming_deadlines: list[dict[str, str]] = []
+    for app_row in apps:
+        if app_row.stage in stage_counts:
+            stage_counts[app_row.stage] += 1
+        if app_row.deadline and app_row.stage not in ("Offer",):
+            upcoming_deadlines.append(
+                {
+                    "company": app_row.company,
+                    "role": app_row.role,
+                    "stage": app_row.stage,
+                    "deadline": app_row.deadline,
+                }
+            )
+    applied_total = sum(
+        stage_counts[s] for s in ("Applied", "OA", "Technical", "HR", "Offer")
+    )
+    oa_plus = sum(stage_counts[s] for s in ("OA", "Technical", "HR", "Offer"))
+    interview_plus = sum(stage_counts[s] for s in ("Technical", "HR", "Offer"))
+    offers = stage_counts["Offer"]
+    denom = max(1, applied_total)
+
+    placement = PlacementMetrics(
+        total_applications=len(apps),
+        stage_counts=stage_counts,
+        oa_conversion_pct=round((oa_plus / denom) * 100.0, 1) if applied_total else 0.0,
+        interview_conversion_pct=round((interview_plus / denom) * 100.0, 1) if applied_total else 0.0,
+        offer_rate_pct=round((offers / denom) * 100.0, 1) if applied_total else 0.0,
+        upcoming_deadlines=upcoming_deadlines[:6],
+    )
+
     return AnalyticsSummaryResponse(
         total_analyses=len(analyses),
         total_sessions=len(sessions),
@@ -264,4 +317,91 @@ async def get_analytics_summary(
         score_trend=score_trend[-24:],
         track_breakdown=track_breakdown,
         category_averages=category_averages,
+        placement=placement,
     )
+
+
+def build_adaptive_roadmap(
+    category_averages: dict[str, int],
+    weak_topics: list[str],
+    track: str = "Off-Campus SDE-1",
+) -> list[RoadmapDay]:
+    """Generate a prioritized 7-day study roadmap from weakest competencies."""
+    ranked_cats = sorted(category_averages.items(), key=lambda kv: kv[1])
+    fallback_areas = [
+        ("Core Fundamentals", "Revise 10 flashcards & explain 3 definitions aloud in PrepForge Practice Hub"),
+        ("Problem Solving & Code", "Solve 2 timed problems in the sandbox and state time/space complexity"),
+        ("System / Architecture Depth", "Sketch 1 complete block diagram on the Interview Whiteboard"),
+        ("Behavioral STAR Stories", "Draft & grade 2 STAR responses in HR STAR Lab with quantified outcomes"),
+        ("Aptitude & Screening", "Complete 1 timed 60s/Q Quantitative + Logical drill in Prep Lab"),
+        ("Resume Tailoring", "Refine 3 resume bullets with metrics and re-export your ATS PDF"),
+        ("Full Mock Simulation", f"Run a complete 6-turn Hands-Free mock interview for {track}"),
+    ]
+
+    roadmap: list[RoadmapDay] = []
+    for day in range(1, 8):
+        if day <= len(ranked_cats):
+            cat, avg = ranked_cats[day - 1]
+            priority: Literal["High", "Medium", "Reinforce"] = (
+                "High" if avg < 65 else ("Medium" if avg < 80 else "Reinforce")
+            )
+            topic_note = f" (focus: {weak_topics[day - 1]})" if day - 1 < len(weak_topics) else ""
+            roadmap.append(
+                RoadmapDay(
+                    day=day,
+                    focus_area=cat,
+                    task=f"Target weak competency ({avg}/100){topic_note}: drill concepts, review model answers & practice 1 live turn.",
+                    duration_minutes=45 if priority == "High" else 30,
+                    priority=priority,
+                )
+            )
+        else:
+            area, task = fallback_areas[day - 1]
+            roadmap.append(
+                RoadmapDay(
+                    day=day,
+                    focus_area=area,
+                    task=task,
+                    duration_minutes=35,
+                    priority="High" if day in (1, 7) else "Medium",
+                )
+            )
+    return roadmap
+
+
+@router.get(
+    "/roadmap",
+    response_model=list[RoadmapDay],
+    summary="Generate an adaptive 7-day learning roadmap from weak scorecard competencies",
+)
+async def get_adaptive_roadmap(
+    track: str = "Off-Campus SDE-1",
+    db: AsyncSession = Depends(get_db),
+) -> list[RoadmapDay]:
+    sessions = list(
+        (
+            await db.execute(
+                select(InterviewSession)
+                .where(InterviewSession.status == "completed")
+                .order_by(InterviewSession.completed_at.desc())
+                .limit(10)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    cat_totals: dict[str, list[int]] = defaultdict(list)
+    weak_topics: list[str] = []
+    for s in sessions:
+        sc = s.final_scorecard or {}
+        for k, v in (sc.get("category_scores") or {}).items():
+            try:
+                cat_totals[str(k)].append(int(v))
+            except (TypeError, ValueError):
+                continue
+        for t in (sc.get("study_topics") or []):
+            if t not in weak_topics:
+                weak_topics.append(str(t))
+
+    avgs = {k: int(round(sum(v) / len(v))) for k, v in cat_totals.items() if v}
+    return build_adaptive_roadmap(avgs, weak_topics, track=track)
